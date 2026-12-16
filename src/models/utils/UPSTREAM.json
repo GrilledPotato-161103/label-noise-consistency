@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/GrilledPotato-161103/vhsc_multimodal_vhsc",
+  "commit": "d16f6928caa42d83705f3d630fa8f1fefcd8fa47",
+  "source_directory": "src/plugins",
+  "files": {
+    "hook.py": {
+      "upstream_sha256": "39730c614093d573db1465d55b161fb4350dc5e818f02783890447c24e4ed8a3"
+    },
+    "hook_dag.py": {
+      "upstream_sha256": "9a7c7dfdf406c90c1b5ac25697b14d017706e8eb266f7de14768f4aacf3f6c57"
+    },
+    "var.py": {
+      "upstream_sha256": "b7e28e18d9bc3dcc0a491fa9f87cd333f04c7d3b585308246ab228aaba3bd832"
+    },
+    "fx_visualizer.py": {
+      "upstream_sha256": "3604bc342dc820235a7d91a3d9f19ab83fb71354aca75485e74b781a0a425ef4"
+    }
+  },
+  "scope": "hook controllers, context/output types, and FX viewer supplied by the repository owner",
+  "adaptations": [
+    "relative imports under src.models.utils",
+    "remove import-time rootutils mutation",
+    "independent kwargs dictionaries",
+    "fix list_breakpoints kwargs lookup",
+    "preserve valid and kwargs in controller snapshots",
+    "correct basic registry annotation",
+    "remove unconditional DAG registration print"
+  ],
+  "license_note": "No LICENSE/COPYING file found at the source commit; integrated at the owner's explicit request."
+}

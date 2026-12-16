@@ -1,0 +1,52 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  mat/.style={draw=NavyPrimary, rounded corners=2pt, align=center, font=\scriptsize, line width=0.7pt},
+  regime/.style={draw=BorderGray, fill=CardBg, rounded corners=3pt, align=left, font=\scriptsize, inner sep=4.5pt, line width=0.65pt}
+]
+
+% Top Matrix Factorization visual
+\node[mat, fill=CardBg, minimum width=2.3cm, minimum height=1.35cm] (A) {$\mathbf{A} \in \mathbb{R}^{n\times p}$\\{\tiny Activations}\\{\tiny ($n$ samples, $p$ dims)}};
+\node[right=0.28cm of A, font=\normalsize\bfseries, text=NavyPrimary] (approx) {$\approx$};
+\node[mat, fill=SoftBlueBg, draw=TealAccent, right=0.28cm of approx, minimum width=1.45cm, minimum height=1.35cm] (U) {$\mathbf{U} \in \mathbb{R}^{n\times k}$\\{\tiny Concept}\\{\tiny Coeffs}};
+\node[right=0.18cm of U, font=\normalsize\bfseries, text=NavyPrimary] (times) {$\times$};
+\node[mat, fill=SoftAmberBg, draw=AmberAccent!90!black, right=0.18cm of times, minimum width=2.3cm, minimum height=0.85cm] (Vt) {$\mathbf{V}^\top \in \mathbb{R}^{k\times p}$\\{\tiny $k$ Concept Vectors (CAVs)}};
+
+\node[right=0.45cm of Vt, draw=NavyPrimary, fill=SoftBlueBg!55, rounded corners=3pt, inner sep=5pt, font=\scriptsize, align=center] (obj) {%
+  \textbf{Unified Objective}\\[2pt]
+  $\displaystyle (\mathbf{U}^\star,\mathbf{V}^\star) = \arg\min_{\mathbf{U},\mathbf{V}} \|\mathbf{A}-\mathbf{U}\mathbf{V}^\top\|_F^2$
+};
+
+% Four constraint regimes below
+\node[regime, below=0.55cm of A.south west, anchor=north west, text width=2.85cm, draw=CrimsonAccent!60, fill=SoftRedBg!50] (R1) {%
+  \textbf{\color{CrimsonAccent}K-Means (ACE)}\\
+  $\forall i,\ \boldsymbol{u}_i \in \{\mathbf{e}_1,\dots,\mathbf{e}_k\}$\\[2pt]
+  {\tiny $\bullet$ 1-hot ($\|\boldsymbol{u}_i\|_0=1$)}\\
+  {\tiny $\bullet$ No compositionality}\\
+  {\tiny $\bullet$ Strictly In-Distribution}
+};
+
+\node[regime, right=0.28cm of R1, text width=2.85cm, draw=TealAccent!70, fill=SoftBlueBg!60] (R2) {%
+  \textbf{\color{TealAccent}PCA / SVD}\\
+  $\mathbf{V}^\top\mathbf{V} = \mathbf{I}$\\[2pt]
+  {\tiny $\bullet$ Best $\ell_2$ (Eckart--Young)}\\
+  {\tiny $\bullet$ Dense, unstable}\\
+  {\tiny $\bullet$ Negative $\to$ OOD risk}
+};
+
+\node[regime, right=0.28cm of R2, text width=2.95cm, draw=EmeraldAccent, fill=SoftGreenBg!70] (R3) {%
+  \textbf{\color{EmeraldAccent}NMF (CRAFT / ICE)}\\
+  $\mathbf{U}\ge 0,\ \mathbf{V}\ge 0$\\[2pt]
+  {\tiny $\bullet$ Additive parts-based}\\
+  {\tiny $\bullet$ Moderate sparsity}\\
+  {\tiny $\bullet$ Handles superposition}
+};
+
+\node[regime, right=0.28cm of R3, text width=2.95cm, draw=PurpleAccent!70, fill=CardBg] (R4) {%
+  \textbf{\color{PurpleAccent}Sparse Autoencoder}\\
+  $\mathbf{U}=\boldsymbol{\psi}(\mathbf{A}),\ \|\mathbf{U}\|_0\le K$\\[2pt]
+  {\tiny $\bullet$ Learned encoder $\boldsymbol{\psi}$}\\
+  {\tiny $\bullet$ Overcomplete $k > p$}\\
+  {\tiny $\bullet$ Tunable $K$-sparsity}
+};
+
+\end{tikzpicture}

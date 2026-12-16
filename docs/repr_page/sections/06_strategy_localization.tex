@@ -1,0 +1,77 @@
+\section[Strategy \& Localization]{Suggested Strategy for Extracting \& Localizing Concepts}
+
+\begin{frame}{Recommended Pipeline: Extraction, Localization \& Clustering}
+  \centering
+  \resizebox{0.88\textwidth}{!}{\input{figures/fig_strategy_pipeline}}
+  \vspace{0.08cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{Recommended Configuration (pp. 8--9)}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Layer:} Decompose at the \textbf{penultimate layer} ($h_{\text{last}}$) for best OOD/FID and linear head structure.
+          \item \textbf{Extractor:} \textbf{NMF} ($\mathbf{U},\mathbf{V}\ge 0$) for parts-based, sparse, stable concepts.
+          \item \textbf{Importance:} \textbf{Integrated Gradients} $\boldsymbol{\varphi}(\boldsymbol{u})$ (optimal CAT) for \emph{local} per-image scores.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardbox}{From Local Scores to Spatial Localization}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Concept Exemplars:} Retrieve crops/images maximizing $u_i(\boldsymbol{x})$ to name semantic concepts (\emph{what}).
+          \item \textbf{Spatial Localization:} Project concept coefficients pre-GAP or across multi-scale crops onto input heatmaps (\emph{where}).
+          \item \textbf{Instance Strategy:} Assign each image its dominant causal concept $\arg\max_i \varphi_i(\boldsymbol{u})$.
+        \end{itemize}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From Global Importance to Prevalence \& Reliability}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.37\textwidth}
+      \centering
+      \includegraphics[height=0.58\textheight,keepaspectratio]{assets/paper_figs/fig5_global_to_local.png}
+      \vspace{2pt}
+      {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~5:} Espresso (ResNet50): decomposing Global Importance into Reliability and Prevalence.}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \begin{defbox}{Decomposing Global Class Importance}
+        Because CATs provide \textbf{local} per-image importance $\boldsymbol{\varphi}(\boldsymbol{u})$, global class importance splits into two interpretable axes:
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Prevalence:} How often concept $i$ is the dominant driver across class samples:
+            \[
+              \text{Prevalence}(i) = \#\{\boldsymbol{x} : \arg\max_j \varphi_j(\boldsymbol{u}(\boldsymbol{x})) = i\}
+            \]
+          \item \textbf{Reliability:} Mean classification accuracy on samples whose most important concept is $i$.
+        \end{itemize}
+      \end{defbox}
+      \vspace{0.1cm}
+      \begin{takeawaybox}{Why Separate Prevalence from Reliability?}
+        A highly \textbf{prevalent} concept may still be \textbf{unreliable} (causing false positives), whereas a rare concept can have near-100\% reliability!
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Strategic Cluster Graphs \& Diagnosing False Positives}
+  \begin{center}
+    \includegraphics[height=0.47\textheight,keepaspectratio]{assets/paper_figs/fig6_lemon_strategy_fp.png}
+  \end{center}
+  \vspace{0.02cm}
+  {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~6:} \emph{Lemon} Strategic Cluster Graph (UMAP on $\boldsymbol{\varphi}(\boldsymbol{u})$). Left: 4 strategies + reliability bar chart. Right: False-positive diagnoses.}
+  \vspace{0.08cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Discovering Model Strategies (Left)}
+        \scriptsize
+        UMAP clusters samples with similar \textbf{decision strategies} ($\boldsymbol{\varphi}(\boldsymbol{u})$), not raw embeddings: \emph{peel texture} dominates ($\sim$90\% of lemons), while \emph{pile of yellow objects} has only 40\% accuracy.
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardbox}{Explaining Hallucinations \& Errors (Right)}
+        \scriptsize
+        Reveals exact failure causes: an \textbf{orange} misclassified via \emph{peel texture}; a \textbf{cathedral roof} misclassified via \emph{lemon wedge shape}; \textbf{Lens} hosts maps for all 1,000 ImageNet classes.
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}

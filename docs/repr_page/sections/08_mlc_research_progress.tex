@@ -1,0 +1,250 @@
+\section[MLC Research Progress]{Current Research Progress: Concept Drift \& Corrector Observability in MLC}
+
+\begin{frame}{Current Research Progress: Bi-Level EBOMLC Under 70\% Semantic Noise}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.38\textwidth}
+      \begin{defbox}{Experimental Setup}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Dataset:} CIFAR-10 ($44$k noisy train, $5$k val, $1$k clean anchors, $10$k official clean test).
+          \item \textbf{Instance-Dependent Noise:} 70\% semantic flips via 32D contrastive InfoVAE + inflated Gaussian KDE (\texttt{scale=1.5}).
+          \item \textbf{Architecture:} Bi-level \texttt{EBOMLCLitModule} ($\rho=0.2$) + detached-feature \texttt{MetaNet} label corrector.
+        \end{itemize}
+      \end{defbox}
+      \vspace{0.06cm}
+      \begin{cardbox}{Key Finding at Epoch 200}
+        \footnotesize
+        ResNet-18 reaches \textbf{81.10\% official clean test accuracy} (vs.\ 34.47\% Compact CNN train classifier), yet \textbf{11.19\% false corrections} and \textbf{1,063 classifier--corrector conflicts} remain.
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \centering
+      {\scriptsize\textbf{Epoch 200 Benchmark (44k Train / 5k Val / 10k Clean Test; Noisy Acc: 30.02\% / 29.16\%)}}
+      \vspace{0.06cm}
+      \renewcommand{\arraystretch}{1.18}
+      \setlength{\tabcolsep}{4pt}
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Metric} & \textbf{Compact CNN} & \textbf{ResNet-18} \\
+        \midrule
+        Train Corrected Accuracy ($\uparrow$) & 37.31\% {\tiny(+7.29\,pp)} & \textbf{82.15\%} {\tiny(+52.13\,pp)} \\
+        Train Main Classifier Accuracy ($\uparrow$) & 34.47\% & \textbf{81.12\%} \\
+        Validation Corrected / Classifier Acc & 36.54\% / 32.90\% & \textbf{81.30\% / 80.78\%} \\
+        \rowcolor{SoftAmberBg}
+        \textbf{Official Clean Test Acc ($n=10{,}000$, best val)} & --- & \textbf{81.10\%} {\tiny(loss 0.5917, ep.\,61)} \\
+        Correction Recall / Precision ($\uparrow$) & 20.94\% / 34.41\% & \textbf{79.30\% / 82.12\%} \\
+        Clean Retention ($\uparrow$) / False Correction ($\downarrow$) & 75.47\% / 24.53\% & \textbf{88.81\% / 11.19\%} \\
+        Repaired / Damaged Clean Samples (Train) & 6,448 / 3,241 & \textbf{24,415 / 1,478} \\
+        \bottomrule
+      \end{tabular}%
+      }
+      \vspace{0.1cm}
+      \begin{takeawaybox}{Persistent Disagreement Gap (ResNet-18)}
+        \scriptsize
+        Even at 81.10\% test / 82.15\% corrected accuracy, \textbf{1,063} training samples are predicted \emph{correctly} by the classifier yet flipped \emph{wrongly} by \texttt{MetaNet} (vs.\ 1,518 rescued).
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backbone Comparison: Representational Strength Governs Noise Tolerance}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{assets/mlc_figs/backbone_per_class_comparison.png}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Why Compact CNN Collapses on Hard Classes}
+        \scriptsize
+        Weak representational capacity fails to separate high-overlap semantic manifolds under 70\% noise: \texttt{deer} drops to \textbf{13.0\%} and \texttt{bird} to \textbf{16.8\%}---well below the 30.0\% noisy baseline.
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{takeawaybox}{ResNet-18 Recovery \& Residual Bottleneck}
+        \scriptsize
+        Stronger ResNet-18 features generalize cleanly to unseen test data (\textbf{81.1\%}), lifting \texttt{deer} to \textbf{76.4\%} and \texttt{automobile} to \textbf{90.3\%}---yet \texttt{cat} (\textbf{67.6\%}) and \texttt{bird} (\textbf{71.7\%}) still lag by $>18$\,pp.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ResNet-18 Official Test Diagnostics: Residual Confusions \& Overconfidence}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.56\textheight,keepaspectratio]{assets/mlc_figs/resnet18_test_confusion_and_calibration.png}
+  \end{center}
+  \vspace{0.04cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Symmetric Semantic Confusions on Clean Test ($n=10{,}000$)}
+        \scriptsize
+        Test errors concentrate on fine-grained natural pairs: \texttt{dog}$\to$\texttt{cat} (\textbf{14.9\%}), \texttt{cat}$\to$\texttt{dog} (\textbf{14.0\%}), \texttt{deer}$\to$\texttt{horse} (\textbf{7.5\%}), \texttt{bird}$\to$\texttt{frog} (\textbf{6.9\%}), and \texttt{ship}$\leftrightarrow$\texttt{airplane} (\textbf{6.4\%}).
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{defbox}{Corrector Overconfidence Risk (\texttt{ECE10 = 0.124})}
+        \scriptsize
+        \textbf{36,999 / 44,000} training predictions fall in $[0.9, 1.0]$ confidence (mean \textbf{0.993}) but achieve only \textbf{0.887} clean accuracy; $[0.8, 0.9]$ drops to \textbf{0.534} accuracy---masking miscorrections.
+      \end{defbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Correction Impurity \& Class-Level Semantic Collapse (Compact CNN)}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{assets/mlc_figs/training_confusion.png}
+      \vspace{2pt}
+      {\tiny\color{MutedSlate}\textbf{Confusion Matrices (Compact CNN, Epoch 200):} Aggregate +7.29\,pp gain conceals severe collapse in \texttt{bird} ($30.0\%\to 16.8\%$) and \texttt{deer} ($30.5\%\to 13.0\%$).}
+      \vspace{0.08cm}
+      \begin{defbox}{Statistical Impurity Associations}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{Observed-class impurity vs.\ recall:} $\rho = 0.709$ ($p=0.027$, BH $q=0.056$).
+          \item \textbf{Pair latent Fisher impurity vs.\ recall ($n=79$):} $\rho = -0.265$ ($p=0.0295$)---latent semantic overlap suppresses pair repair recall.
+          \item \textbf{Image soft-entropy ($n=30{,}790$):} Repair recall drops from $\sim$26\% to $\sim$12.5\% across ambiguity deciles ($q=0.0006$).
+        \end{itemize}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{assets/mlc_figs/impurity_associations.png}
+      \vspace{2pt}
+      {\tiny\color{MutedSlate}\textbf{Impurity Diagnostics:} Observed-class recall, latent Fisher overlap, soft-entropy decay, and net per-class outcome.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Observed Phenomenon: Concept Drift via Activation Map Instability}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.61\textwidth}
+      \begin{center}
+        \includegraphics[width=0.98\linewidth,height=0.22\textheight,keepaspectratio]{assets/mlc_figs/sample_45472.png}\\[3pt]
+        \includegraphics[width=0.98\linewidth,height=0.22\textheight,keepaspectratio]{assets/mlc_figs/sample_23924.png}\\[3pt]
+        \includegraphics[width=0.98\linewidth,height=0.22\textheight,keepaspectratio]{assets/mlc_figs/sample_28700.png}\\[3pt]
+        {\tiny\color{MutedSlate}\textbf{Grad-CAM at \texttt{net.2} (\texttt{hook\_dag.py}, Epoch 200):} Predicted-class vs.\ clean-class CAMs and CNN vs.\ Corrector probabilities.}
+      \end{center}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{cardbox}{1. Shortcut Drift (\texttt{\#45472})}
+        \scriptsize True \texttt{truck} / noisy \texttt{bird}. Predicted CAM locks onto \textbf{sky border}; both CNN \& Corrector (\textbf{99.0\%}) hallucinate \texttt{airplane}.
+      \end{cardbox}
+      \vspace{0.05cm}
+      \begin{cardbox}{2. Corrector Opacity (\texttt{\#23924})}
+        \scriptsize True \texttt{airplane}: CNN predicts \texttt{airplane} (59.3\%), yet detached \texttt{MetaNet} flips to \texttt{ship} (43.1\%)---CNN Grad-CAM cannot explain corrector flips!
+      \end{cardbox}
+      \vspace{0.05cm}
+      \begin{cardbox}{3. Fragmented CAM (\texttt{\#28700})}
+        \scriptsize True \texttt{cat}: predicted \texttt{horse} CAM collapses onto a thin vertical strip, while clean-class CAM still covers the cat body.
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ResNet-18 Spatial Faithfulness: Classifier--Corrector CAM Alignment}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth,height=0.56\textheight,keepaspectratio]{assets/mlc_figs/resnet18_cam_alignment_faithfulness.png}
+  \end{center}
+  \vspace{0.04cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{Aligned Pair: \texttt{ship} Observed as \texttt{automobile}}
+        \scriptsize
+        High repair recall (\textbf{95.0\%}) aligns with strong spatial agreement (CAM Corr \textbf{0.83}, IoU \textbf{0.57}) and clear top-20\% CAM occlusion drop advantage (\textbf{+1.44 logits}).
+      \end{takeawaybox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardbox}{Confused Pair: \texttt{deer} Observed as \texttt{horse}}
+        \scriptsize
+        Low repair recall (\textbf{58.8\%}) shows weaker Classifier--Corrector CAM overlap (Corr \textbf{0.53}, IoU \textbf{0.41}) and near-random occlusion advantage (\textbf{+0.28 logits}, 95\% CI crosses 0).
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Evaluation Draft: Measuring Representational Strength for Noise Tolerance}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/fig_repr_strength_tolerance}}
+  \vspace{0.12cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{defbox}{1. Concept Separability}
+        \scriptsize Audit NMF \textbf{Sparsity}, \textbf{Stability}, and \textbf{OOD/FID} (Fel et al., 2023) before trusting a backbone as a clean corrector encoder.
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{defbox}{2. Worst-Class Tolerance}
+        \scriptsize Track worst-class clean test floor (\texttt{cat}/\texttt{bird}/\texttt{deer}) and \texttt{ECE10} alongside mean accuracy so hidden collapse cannot hide.
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{takeawaybox}{3. Causal Alignment Gate}
+        \scriptsize Require positive CAM occlusion advantage and Classifier--Corrector alignment before allowing unconstrained label flips.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why Concept \& Semantic Preservation Is Essential for Sustainable MLC}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/fig_mlc_concept_drift}}
+  \vspace{0.14cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Failure Mechanism Under Unconstrained Bi-Level Updates}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Noisy targets destabilize spatial activations ($h_\theta$), shifting attention from foreground parts to background shortcuts.
+          \item Because \texttt{MetaNet} reads detached $h_\theta(\boldsymbol{x})$, representation drift directly corrupts label correction and damages clean anchors.
+        \end{itemize}
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{takeawaybox}{Concept Preservation Imperative (Fel et al., 2023 Lens)}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Extract clean-anchor concept dictionaries $\mathbf{V}_{\text{anchor}}$ via \textbf{NMF} ($\mathbf{U},\mathbf{V}\ge 0$) in deep penultimate layers.
+          \item Preserve foreground concept coordinates $\mathbf{U}_t$ and optimal CAT rankings across epochs to prevent semantic collapse in overlapping classes.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Corrector Observability via Hook-DAG \& Holistic Concept XAI}
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/fig_corrector_observability}}
+  \vspace{0.12cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{defbox}{1. Drift Telemetry}
+        \scriptsize Track epoch-to-epoch NMF \textbf{Stability} (Hungarian cosine), \textbf{FID}, and \textbf{Deep-KNN OOD} via \texttt{hook\_dag.py} before accuracy collapses.
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{defbox}{2. Corrector-Side CATs}
+        \scriptsize Apply \textbf{Integrated Gradients} / \textbf{Grad$\cdot$Input} directly to $\texttt{MetaNet}_w(\boldsymbol{u}\mathbf{V}^\top, \tilde{y})$ to attribute \emph{label flips}, not just CNN logits.
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{takeawaybox}{3. Outcome Cluster Graphs}
+        \scriptsize Map \textit{Repaired}, \textit{Unrepaired}, and \textit{Damaged-Clean} samples by \textbf{Prevalence $\times$ Reliability} to expose shortcut concepts.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Synthesis \& Discussion}
+  \begin{takeawaybox}{Connecting Holistic Concept XAI (NeurIPS 2023) to Observable MLC}
+    \begin{enumerate}\setlength{\itemsep}{4pt}
+      \item \textbf{Theoretical Foundation (Fel et al., 2023):} Unifies extraction as \textbf{Dictionary Learning} (NMF at penultimate layer) and importance as \textbf{Concept Attribution} (Theorems 3.1 \& 3.2 guarantee optimal faithfulness).
+      \item \textbf{Backbone Strength \& Residual Risk:} Upgrading Compact CNN $\to$ ResNet-18 raises corrected accuracy to \textbf{82.15\%} (\textbf{81.10\%} official clean test) and prevents \texttt{deer}/\texttt{bird} collapse, yet \texttt{cat}/\texttt{dog} \& \texttt{deer}/\texttt{horse} confusions, corrector overconfidence (\texttt{ECE10=0.124}), and CAM divergence persist.
+      \item \textbf{Next Research Step:} Adopt the 3-pillar \textbf{representational-strength evaluation protocol}, enforce \textbf{concept/semantic preservation}, and deploy \textbf{Hook-DAG + Corrector-Side CATs} for sustainable, observable MLC.
+    \end{enumerate}
+  \end{takeawaybox}
+  \vspace{0.25cm}
+  \centering
+  {\large\bfseries\color{NavyPrimary} Thank You! Questions \& Discussion}
+\end{frame}

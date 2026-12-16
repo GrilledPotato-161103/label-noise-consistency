@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+label_correction:
+  _target_: src.utils.loggers.ebomlc.EBOMLCLogger
+  num_classes: ${model.num_classes}
+  output_dir: ${paths.output_dir}/label_correction

@@ -1,0 +1,66 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  spec/.style={draw=NavyPrimary, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt, line width=0.75pt},
+  pillar/.style={draw=TealAccent, fill=SoftBlueBg, rounded corners=3.5pt, align=left, font=\scriptsize, inner sep=4.5pt, line width=0.8pt},
+  gate/.style={draw=EmeraldAccent, fill=SoftGreenBg, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=5pt, line width=0.9pt}
+]
+
+% Left column: Backbone Representation Spectrum
+\node[spec, fill=SoftRedBg!75, draw=CrimsonAccent!80, minimum width=3.1cm] (weak) {%
+  \textbf{\color{CrimsonAccent}Compact CNN (Weak)}\\
+  {\tiny Train Corr: 37.3\% $\mid$ Collapse on}\\
+  {\tiny \texttt{deer} (13.0\%), \texttt{bird} (16.8\%); 24.5\% damage}
+};
+
+\node[spec, fill=SoftAmberBg!90, draw=AmberAccent!90!black, below=0.35cm of weak, minimum width=3.1cm] (med) {%
+  \textbf{\color{AmberAccent!90!black}ResNet-18 (Stronger)}\\
+  {\tiny Test: 81.1\% $\mid$ \texttt{cat} (67.6\%) / \texttt{bird} (71.7\%)}\\
+  {\tiny Residual \texttt{cat}$\leftrightarrow$\texttt{dog}, \texttt{ECE}=0.124}
+};
+
+\node[spec, fill=SoftGreenBg!85, draw=EmeraldAccent, below=0.35cm of med, minimum width=3.1cm] (target) {%
+  \textbf{\color{EmeraldAccent}Concept-Preserving Target}\\
+  {\tiny High worst-class floor, calibrated}\\
+  {\tiny corrector \& low clean erosion}
+};
+
+\draw[->, thick, SlateText] (weak) -- (med);
+\draw[->, thick, EmeraldAccent] (med) -- (target);
+
+% Center column: 3 Evaluation Pillars
+\node[pillar, right=0.65cm of weak, yshift=0.08cm, text width=5.65cm] (p1) {%
+  \textbf{\color{NavyPrimary}Pillar 1: Geometric \& Concept Separability}\\
+  {\tiny $\bullet$ NMF Dictionary \textbf{Sparsity}, \textbf{Stability} (Hungarian cosine) \& \textbf{OOD/FID}}\\
+  {\tiny $\bullet$ Latent Fisher margin on confusing pairs (\texttt{cat}/\texttt{dog}, \texttt{deer}/\texttt{horse})}
+};
+
+\node[pillar, below=0.22cm of p1.south west, anchor=north west, text width=5.65cm, draw=AmberAccent!90!black, fill=SoftAmberBg!65] (p2) {%
+  \textbf{\color{NavyPrimary}Pillar 2: Noise Tolerance \& Calibration}\\
+  {\tiny $\bullet$ \textbf{Worst-class floor} (clean test acc on hard classes) vs.\ aggregate mean}\\
+  {\tiny $\bullet$ Repair Recall vs.\ Clean-Label Damage \& Corrector \textbf{ECE10 / Brier}}
+};
+
+\node[pillar, below=0.22cm of p2.south west, anchor=north west, text width=5.65cm, draw=TealAccent, fill=CardBg] (p3) {%
+  \textbf{\color{NavyPrimary}Pillar 3: Spatial \& Causal Alignment}\\
+  {\tiny $\bullet$ Classifier--Corrector \textbf{CAM Corr / Top-20\% IoU} + Occlusion Advantage}\\
+  {\tiny $\bullet$ Corrector-Side CAT Faithfulness (\textbf{C-Deletion}, \textbf{C-Insertion}, \textbf{C-$\mu$Fidelity})}
+};
+
+% Right column: Decision Gate
+\node[gate, right=0.6cm of p2, text width=2.75cm, minimum height=2.95cm] (gate) {%
+  \textbf{\color{EmeraldAccent}Noise-Tolerance\\Certification Gate}\\[5pt]
+  {\tiny Passes all 3 pillars?}\\[4pt]
+  {\tiny $\checkmark$ Deploy sustainable\\bi-level MLC updates}\\[4pt]
+  {\tiny $\times$ Trigger NMF anchor\\concept preservation\\or backbone upgrade}
+};
+
+% Arrows connecting spectrum -> pillars -> gate
+\draw[->, thick, CrimsonAccent!80] (weak.east) -- (p1.west);
+\draw[->, thick, AmberAccent!90!black] (med.east) -- (p2.west);
+\draw[->, thick, EmeraldAccent] (target.east) -- (p3.west);
+
+\draw[->, thick, TealAccent] (p1.east) -- ++(0.25,0) |- ([yshift=0.75cm]gate.west);
+\draw[->, thick, AmberAccent!90!black] (p2.east) -- (gate.west);
+\draw[->, thick, NavyPrimary] (p3.east) -- ++(0.25,0) |- ([yshift=-0.75cm]gate.west);
+
+\end{tikzpicture}

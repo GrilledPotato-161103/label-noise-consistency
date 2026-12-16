@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  mod/.style={draw=NavyPrimary, fill=CardBg, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.75pt},
+  hook/.style={draw=TealAccent, fill=SoftBlueBg, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.85pt},
+  obs/.style={draw=EmeraldAccent, fill=SoftGreenBg, rounded corners=3.5pt, align=left, font=\scriptsize, inner sep=4.5pt, line width=0.85pt},
+  meta/.style={draw=AmberAccent!90!black, fill=SoftAmberBg, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.85pt}
+]
+
+% Left: Hooked EBOMLC Backbone + Corrector
+\node[mod, fill=NavyPrimary, text=white, minimum width=2.45cm] (bb) {\textbf{Backbone $h_{\theta_t}(\boldsymbol{x})$}\\Hooked at epoch $t$\\{\tiny (\texttt{hook\_dag.py} Breakpoints)}};
+\node[hook, right=0.5cm of bb, minimum width=2.65cm] (nmf) {\textbf{Online NMF Dictionary}\\$\mathbf{A}_t \approx \mathbf{U}_t \mathbf{V}_t^\top$\\{\tiny Parts-based basis $\mathbf{V}_t\ge 0$}};
+
+\node[meta, below=0.58cm of bb, minimum width=2.45cm] (mnet) {\textbf{Label Corrector}\\$\texttt{MetaNet}_w(\boldsymbol{u}\mathbf{V}_t^\top, \tilde{y})$\\{\tiny Previously unobservable!}};
+
+% Right Top: Longitudinal Drift Telemetry
+\node[obs, right=0.65cm of nmf, minimum width=5.15cm] (drift) {%
+  \textbf{\color{NavyPrimary}1. Longitudinal Concept Drift Telemetry}\\
+  {\tiny $\bullet$ \textbf{Stability:} Epoch-to-epoch Hungarian cosine on $\mathbf{V}_t$}\\
+  {\tiny $\bullet$ \textbf{Distribution:} $\text{FID}=\mathcal{W}_1(\mu_{\boldsymbol{a}},\mu_{\boldsymbol{u}})$ \& Deep-KNN OOD}
+};
+
+% Right Bottom: Corrector-Side CATs + Strategic Clustering
+\node[obs, below=0.35cm of drift.south west, anchor=north west, minimum width=5.15cm, draw=AmberAccent!90!black, fill=SoftAmberBg] (cats) {%
+  \textbf{\color{NavyPrimary}2. Corrector-Side CATs \& Strategic Auditing}\\
+  {\tiny $\bullet$ \textbf{Local CATs $\boldsymbol{\varphi}_{\text{meta}}(\boldsymbol{u},\tilde{y})$:} Integrated Gradients on $\texttt{MetaNet}_w$}\\
+  {\tiny $\bullet$ \textbf{Cluster Graph:} Separate \textit{Repaired}, \textit{Unrepaired} \& \textit{Damaged-Clean}}
+};
+
+% Clean arrows
+\draw[->, thick, TealAccent] (bb) -- (nmf);
+\draw[->, thick, NavyPrimary, dashed] (bb) -- node[left, font=\tiny, text=MutedSlate] {detached} (mnet);
+\draw[->, thick, EmeraldAccent] (nmf) -- (drift);
+\draw[->, thick, AmberAccent!90!black] (nmf.south) |- ([yshift=0.14cm]cats.west);
+\draw[->, thick, AmberAccent!90!black] (mnet.east) -| ([xshift=-0.35cm]cats.west) -- (cats.west);
+
+\end{tikzpicture}

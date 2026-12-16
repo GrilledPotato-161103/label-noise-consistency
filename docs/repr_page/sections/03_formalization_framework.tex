@@ -1,0 +1,73 @@
+\section[Formalization \& Framework]{Abstract Formalization, Theoretical Foundation \& Framework}
+
+\begin{frame}{Abstract Formalization: Problem Setup \& Two-Step Distillation}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{defbox}{Classifier Decomposition \& Notation}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Supervised classifier $f : \mathcal{X} \to \mathcal{Y}$, with $\mathcal{X} \subseteq \mathbb{R}^d$ and $\mathcal{Y} \subseteq \mathbb{R}^c$.
+          \item Split at intermediate layer $\mathcal{H} \subseteq \mathbb{R}^p$:
+            \[
+              f(\boldsymbol{x}) = (g \circ h)(\boldsymbol{x}), \qquad \boldsymbol{a} = h(\boldsymbol{x}) \in \mathcal{H}
+            \]
+            where $h : \mathcal{X} \to \mathcal{H}$ and $g : \mathcal{H} \to \mathcal{Y}$.
+          \item For $n$ same-class samples $\mathbf{X} \in \mathbb{R}^{n\times d}$, activations are $\mathbf{A} = h(\mathbf{X}) \in \mathbb{R}^{n\times p}$.
+        \end{itemize}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{cardbox}{Universal Two-Step Pipeline (Per Class)}
+        \begin{enumerate}\setlength{\itemsep}{5pt}
+          \item \textbf{Concept Extraction:} Map $\mathbf{A} \in \mathbb{R}^{n\times p}$ to a dictionary of $k$ Concept Activation Vectors (CAVs):
+            \[
+              \mathbf{V} = (\boldsymbol{v}_1, \dots, \boldsymbol{v}_k) \in \mathbb{R}^{p\times k}
+            \]
+          \item \textbf{Concept Importance Scoring:} Assign $k$ scores measuring each $\boldsymbol{v}_i$'s causal influence on $g$'s output for $\mathbf{X}$ (globally or locally).
+        \end{enumerate}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Theoretical Foundation: Two Pillars of Unification}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{defbox}{Pillar 1: Extraction $\equiv$ Dictionary Learning}
+        Approximate activations via low-rank linear basis $\mathbf{V}$ and concept coordinates $\mathbf{U} \in \mathbb{R}^{n\times k}$:
+        \small
+        \begin{align*}
+          \mathbf{A} &\approx \mathbf{U}\mathbf{V}^\top \\
+          (\mathbf{U}^\star, \mathbf{V}^\star) &= \arg\min_{\mathbf{U},\mathbf{V}} \|\mathbf{A} - \mathbf{U}\mathbf{V}^\top\|_F^2 \;\;\text{s.t. constraints}
+        \end{align*}
+        \normalsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Linear relation preserves interpretability of CAVs.
+          \item Varying constraints recovers ACE, PCA, ICE/CRAFT, and Sparse AEs.
+        \end{itemize}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{Pillar 2: Importance $\equiv$ Concept Attribution}
+        Evaluate $g$ directly on reconstructed activations $\boldsymbol{u}\mathbf{V}^\top \approx \boldsymbol{a}$:
+        \[
+          y = g(\boldsymbol{u}\mathbf{V}^\top)
+        \]
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Define \textbf{Concept ATtribution (CAT)} vector $\boldsymbol{\varphi}(\boldsymbol{u}) \in \mathbb{R}^k$.
+          \item $\varphi_i(\boldsymbol{u})$ measures sensitivity of $y$ to perturbing concept coordinate $u_i$ (instead of pixels!).
+          \item Connects TCAV \& Sobol to 7 modern pixel attribution methods \& faithfulness metrics.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{End-to-End Holistic Framework Architecture}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/fig_unified_framework}}
+  \vspace{0.14cm}
+  \begin{cardbox}{Why This Modular Architecture Matters}
+    \scriptsize
+    Separating \textbf{Concept Extraction} ($\mathbf{A} \approx \mathbf{U}\mathbf{V}^\top$) from \textbf{Concept Attribution} ($\boldsymbol{\varphi}(\boldsymbol{u})$ on $g(\boldsymbol{u}\mathbf{V}^\top)$) enables independent benchmarking of each module, principled choice of layer ($h_{\text{last}}$), and instance-level strategy clustering via $\boldsymbol{\varphi}(\boldsymbol{u})$.
+  \end{cardbox}
+\end{frame}

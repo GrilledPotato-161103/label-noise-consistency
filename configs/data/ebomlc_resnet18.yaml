@@ -1,0 +1,7 @@
+defaults:
+  - ebomlc_cifar10
+  - _self_
+
+_target_: src.data.datamodule.frozen_features.FrozenFeatureCIFAR10DataModule
+cache_dir: ${paths.data_dir}/frozen_resnet18_imagenet
+extraction_batch_size: 64

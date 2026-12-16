@@ -1,9 +1,10 @@
 # @package _global_
 
+# Default Hydra configuration for evaluating a saved checkpoint on the test split.
 defaults:
   - _self_
-  - data: mnist # choose datamodule with `test_dataloader()` for evaluation
-  - model: mnist
+  - data: ebomlc_cifar10
+  - model: ebomlc
   - logger: null
   - trainer: default
   - paths: default
@@ -11,8 +12,8 @@ defaults:
   - hydra: default
 
 task_name: "eval"
-
 tags: ["dev"]
+seed: 42
 
-# passing checkpoint path is necessary for evaluation
+# Required checkpoint path for evaluation.
 ckpt_path: ???

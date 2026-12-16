@@ -1,0 +1,6 @@
+defaults:
+  - phase1_infovae
+  - _self_
+
+# Fisher-criterion VAE adaptation; see docs/phase1_vae.md for reproduction limits.
+variant: fisher_vae

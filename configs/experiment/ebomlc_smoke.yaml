@@ -1,0 +1,21 @@
+# @package _global_
+defaults:
+  - override /data: ebomlc_smoke
+  - override /model: ebomlc
+  - override /callbacks: ebomlc
+  - override /logger: csv
+
+seed: 42
+tags: [ebomlc, smoke]
+callbacks:
+  rich_progress_bar: null
+  model_summary: null
+trainer:
+  max_epochs: 1
+  min_epochs: 1
+  limit_train_batches: 4
+  limit_val_batches: 1
+  limit_test_batches: 1
+  num_sanity_val_steps: 0
+  enable_progress_bar: false
+  log_every_n_steps: 1

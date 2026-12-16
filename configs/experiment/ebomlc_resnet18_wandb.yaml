@@ -1,0 +1,43 @@
+# @package _global_
+defaults:
+  - ebomlc_mesh
+  - override /model: ebomlc_resnet18
+  - override /data: ebomlc_resnet18
+  - override /logger: ebomlc_wandb
+  - _self_
+
+task_name: ebomlc_resnet18
+tags: [ebomlc, cifar10, mesh_noise_70pct, resnet18, imagenet, frozen, local_gpu, cam]
+ckpt_path: null
+
+trainer:
+  accelerator: gpu
+  devices: 1
+  min_epochs: 200
+  max_epochs: 200
+  inference_mode: false
+
+logger:
+  wandb:
+    name: ebomlc-resnet18-imagenet-frozen-noise70-seed42-200epochs
+    group: ebomlc-resnet18-noise70
+    tags: ${tags}
+
+callbacks:
+  frozen_features:
+    _target_: src.data.datamodule.frozen_features.FrozenFeatureCacheCallback
+    output_dir: ${paths.output_dir}
+  cam:
+    _target_: src.utils.callback.cam.CAMVisualizerCallback
+    output_dir: ${paths.output_dir}/cam
+    samples_per_group: 2
+    target_layer: backbone.layer4.1
+    threshold: 0.6
+    seed: ${seed}
+  wandb_history:
+    _target_: src.utils.loggers.wandb_history.WandbArtifactHistory
+    output_dir: ${paths.output_dir}
+
+hydra:
+  run:
+    dir: ${paths.root_dir}/outputs/ebomlc_resnet18_noise70_${now:%Y-%m-%d_%H-%M-%S}

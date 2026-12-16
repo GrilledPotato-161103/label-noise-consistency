@@ -1,0 +1,5 @@
+defaults:
+  - phase1_infovae
+  - _self_
+
+clustering_loss: contrastive

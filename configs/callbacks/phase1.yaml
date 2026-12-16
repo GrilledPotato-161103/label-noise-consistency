@@ -1,0 +1,23 @@
+model_checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: ${paths.output_dir}/checkpoints
+  filename: epoch_{epoch:03d}
+  monitor: train/loss
+  mode: min
+  save_top_k: 1
+  save_last: true
+  auto_insert_metric_name: false
+  save_on_train_epoch_end: true
+
+latent_analysis:
+  _target_: src.utils.loggers.latent_analysis.LatentAnalysisCallback
+  output_dir: ${paths.output_dir}
+  every_n_epochs: 10
+  shrinkage: 0.05
+  ridge: 0.0001
+  tsne_max_points: 10000
+  tsne_n_components: 3
+  tsne_perplexity: 30.0
+  tsne_max_iter: 1000
+  export_train_latents: true
+  seed: ${seed}

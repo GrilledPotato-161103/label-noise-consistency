@@ -1,0 +1,8 @@
+\beamer@sectionintoc {1}{Introduction}{3}{0}{1}
+\beamer@sectionintoc {2}{Related Work}{6}{0}{2}
+\beamer@sectionintoc {3}{Abstract Formalization, Theoretical Foundation \& Framework}{9}{0}{3}
+\beamer@sectionintoc {4}{Concept Extraction: Perspective \& Proposed Evaluation}{13}{0}{4}
+\beamer@sectionintoc {5}{Concept Importance: PoV \& Evaluation}{19}{0}{5}
+\beamer@sectionintoc {6}{Suggested Strategy for Extracting \& Localizing Concepts}{23}{0}{6}
+\beamer@sectionintoc {7}{Discussion with Theoretical Theorems}{27}{0}{7}
+\beamer@sectionintoc {8}{Current Research Progress: Concept Drift \& Corrector Observability in MLC}{32}{0}{8}

@@ -1,0 +1,63 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+\usepackage{theme_holistic}
+
+\title[Holistic Concept XAI]{\texorpdfstring{A Holistic Approach to Unifying Automatic Concept\\Extraction and Concept Importance Estimation}{A Holistic Approach to Unifying Automatic Concept Extraction and Concept Importance Estimation}}
+\subtitle{\texorpdfstring{NeurIPS 2023 $\cdot$ Theoretical Foundations, Metrics, Localization Strategy \& Guarantees}{NeurIPS 2023 - Theoretical Foundations, Metrics, Localization Strategy and Guarantees}}
+\author[Fel, Boutin et al.]{\texorpdfstring{Thomas Fel$^{\star,1,2}$, Victor Boutin$^{\star,1,2}$, Mazda Moayeri$^3$, R\'emi Cad\`ene$^1$,\\
+Louis Bethune$^2$, L\'eo And\'eol$^2$, Mathieu Chalvidal$^{1,2}$, Thomas Serre$^{1,2}$}{Thomas Fel, Victor Boutin, Mazda Moayeri, Remi Cadene, Louis Bethune, Leo Andeol, Mathieu Chalvidal, Thomas Serre}}
+\institute{$^1$Carney Institute for Brain Science, Brown University \quad $^2$ANITI Toulouse \quad $^3$University of Maryland}
+\date{37th Conference on Neural Information Processing Systems (NeurIPS 2023)}
+
+\begin{document}
+
+% Custom dark hero title slide
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[NavyPrimary] (current page.south west) rectangle (current page.north east);
+    \fill[TealAccent, opacity=0.28] (current page.north east) -- ($(current page.north east)+(-6.8cm,0)$) -- ($(current page.south east)+(-2.8cm,0)$) -- (current page.south east) -- cycle;
+    \fill[AmberAccent] ($(current page.north west)+(0.85cm,-1.35cm)$) rectangle ($(current page.north west)+(2.95cm,-1.47cm)$);
+    \node[anchor=west, text=AmberAccent, font=\footnotesize\bfseries] at ($(current page.north west)+(0.85cm,-1.05cm)$) {NEURIPS 2023 PAPER PRESENTATION};
+    \node[anchor=north west, text=white, font=\Large\bfseries, text width=13.8cm, align=flush left] at ($(current page.north west)+(0.85cm,-1.85cm)$) {\inserttitle};
+    \node[anchor=north west, text=SoftBlueBg, font=\small, text width=13.5cm, align=left] at ($(current page.north west)+(0.85cm,-3.45cm)$) {\insertsubtitle};
+    \node[anchor=north west, text=white!90!gray, font=\footnotesize, text width=13.5cm, align=left] at ($(current page.north west)+(0.85cm,-4.45cm)$) {\insertauthor};
+    \node[anchor=north west, text=BorderGray, font=\scriptsize, text width=13.5cm, align=left] at ($(current page.north west)+(0.85cm,-5.45cm)$) {\insertinstitute};
+    \node[anchor=south west, text=SoftBlueBg!80!gray, font=\scriptsize] at ($(current page.south west)+(0.85cm,0.55cm)$) {Paper: \texttt{papers.neurips.cc/paper\_files/paper/2023/file/abf3682c9cf9245a0294a4bebe4544ff-Paper-Conference.pdf}};
+  \end{tikzpicture}
+\end{frame}
+
+% Roadmap slide
+\begin{frame}{Presentation Roadmap}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Part I: Motivation \& Foundations}
+        \begin{enumerate}\setlength{\itemsep}{5pt}
+          \item \textbf{Introduction}\\{\scriptsize Why pixel heatmaps fall short; holistic two-step view.}
+          \item \textbf{Related Work}\\{\scriptsize From TCAV \& ACE to ICE, CRAFT, and Sparse AEs.}
+          \item \textbf{Abstract Formalization \& Framework}\\{\scriptsize $f = g \circ h$, Dictionary Learning + Generalized Attribution.}
+        \end{enumerate}
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Part II: Methods, Strategy \& Theory}
+        \begin{enumerate}\setcounter{enumi}{3}\setlength{\itemsep}{5pt}
+          \item \textbf{Concept Extraction}\\{\scriptsize Dictionary constraints \& 5 evaluation metrics.}
+          \item \textbf{Concept Importance (PoV \& Evaluation)}\\{\scriptsize CATs taxonomy, C-Deletion / C-Insertion / C-$\mu$Fidelity.}
+          \item \textbf{Suggested Strategy \& Localization}\\{\scriptsize NMF + IG, Prevalence/Reliability, Strategic Cluster Graphs.}
+          \item \textbf{Discussion \& Theoretical Theorems}\\{\scriptsize Theorems 3.1 \& 3.2, trade-offs, and open questions.}
+          \item \textbf{Research Progress in MLC}\\{\scriptsize Concept drift, activation instability \& corrector observability.}
+        \end{enumerate}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\input{sections/01_intro}
+\input{sections/02_related_work}
+\input{sections/03_formalization_framework}
+\input{sections/04_concept_extraction}
+\input{sections/05_concept_importance}
+\input{sections/06_strategy_localization}
+\input{sections/07_discussion_theorems}
+\input{sections/08_mlc_research_progress}
+
+\end{document}

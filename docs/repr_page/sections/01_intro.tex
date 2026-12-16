@@ -1,0 +1,50 @@
+\section[Introduction]{Introduction}
+
+\begin{frame}{Motivation: Beyond ``Where'' to ``What'' in XAI}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{cardbox}{Limits of Pixel Attribution Maps}
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item Standard attribution methods produce input heatmaps answering \textbf{where} salient pixels lie, not \textbf{what} semantic features drive predictions.
+          \item User studies show pixel saliency often fails human utility and sanity checks (Adebayo et al., 2018; Colin et al., 2021).
+        \end{itemize}
+      \end{cardbox}
+      \vspace{0.2cm}
+      \begin{defbox}{Promise \& Gap of Concept-Based XAI}
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Goal:} Discover human-intelligible concepts inside internal ANN activations.
+          \item \textbf{Gap:} Prior work relies on heuristic intuitions---lacking a formal concept definition, unified metrics, and theoretical guarantees.
+        \end{itemize}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{takeawaybox}{Core Insight of Fel et al. (2023)}
+        Every modern concept-based XAI method executes \textbf{two shared steps}:
+        \begin{enumerate}\setlength{\itemsep}{3pt}
+          \item \textbf{Concept Extraction} $\equiv$ \emph{Dictionary Learning}
+          \item \textbf{Concept Importance} $\equiv$ \emph{Generalized Attribution}
+        \end{enumerate}
+        \vspace{2pt}
+        {\scriptsize This lens unlocks standardized evaluation, 7 new importance estimators, local strategy discovery, and optimality proofs.}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Paper Contributions \& Visual Overview}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.43\textwidth}
+      \begin{enumerate}\setlength{\itemsep}{5pt}
+        \item \textbf{Unified Extraction Framework:} Recasts K-Means, PCA/SVD, NMF, and Sparse AEs as dictionary learning; introduces 5 metrics (\emph{Rel.~$\ell_2$, Sparsity, Stability, FID, OOD}).
+        \item \textbf{Concept ATtributions (CATs):} Derives \textbf{7 new} importance estimators, adapts \emph{C-Deletion, C-Insertion, C-$\mu$Fidelity}, and proves optimality in the penultimate layer.
+        \item \textbf{Local Strategy Discovery:} Introduces \textbf{Strategic Cluster Graphs} (via local $\boldsymbol{\varphi}(\boldsymbol{u})$) and \textbf{Lens} for all ImageNet classes to diagnose model strategies \& false positives.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.52\textheight,keepaspectratio]{assets/paper_figs/fig1_strategic_clusters.png}
+      \vspace{2pt}
+      {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~1:} Strategic cluster graphs for \emph{Espresso} (left: foam, latte art, transparent cup, handle, coffee in cup) and \emph{Zucchini} (right: sliced, flower corolla, garden, skin pattern, stacked).}
+    \end{column}
+  \end{columns}
+\end{frame}

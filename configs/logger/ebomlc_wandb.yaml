@@ -1,0 +1,20 @@
+defaults:
+  - csv
+  - wandb
+  - _self_
+
+wandb:
+  project: label-noise-consistency
+  name: ebomlc-mesh-noise70-seed42-200epochs
+  id: ${oc.env:WANDB_RUN_ID}
+  entity: ${oc.env:WANDB_ENTITY,null}
+  offline: false
+  log_model: false
+  save_code: false
+  settings:
+    _target_: wandb.Settings
+    disable_git: true
+    disable_code: true
+  group: ebomlc-mesh-noise70
+  tags: [ebomlc, cifar10, noise70, local, continued_200epochs]
+  job_type: train

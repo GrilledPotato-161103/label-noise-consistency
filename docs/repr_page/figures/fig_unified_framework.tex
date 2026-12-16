@@ -1,0 +1,59 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={draw=NavyPrimary, fill=white, rounded corners=3pt, minimum height=0.88cm, align=center, font=\scriptsize, inner sep=4pt, line width=0.7pt},
+  mod/.style={draw=TealAccent, fill=SoftBlueBg, rounded corners=4pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.9pt},
+  outmod/.style={draw=EmeraldAccent, fill=SoftGreenBg, rounded corners=4pt, align=center, font=\scriptsize, inner sep=5pt, line width=0.9pt},
+  stratmod/.style={draw=AmberAccent!90!black, fill=SoftAmberBg, rounded corners=4pt, align=center, font=\scriptsize, inner sep=5pt, line width=0.9pt}
+]
+
+% Row 1: Main forward network backbone + Concept Extraction
+\node[box, fill=CardBg, minimum width=1.4cm] (X) {\textbf{Inputs}\\$\mathbf{X}\in\mathbb{R}^{n\times d}$};
+\node[box, fill=NavyPrimary, text=white, right=0.45cm of X, minimum width=1.1cm] (h) {\textbf{Encoder}\\$h(\cdot)$};
+\node[box, fill=CardBg, right=0.45cm of h, minimum width=1.6cm] (A) {\textbf{Activations}\\$\mathbf{A}=h(\mathbf{X})\in\mathbb{R}^{n\times p}$};
+
+\node[mod, right=0.55cm of A, minimum width=3.3cm, minimum height=1.15cm] (DL) {%
+  \textbf{\color{NavyPrimary}1. Concept Extraction} {\tiny\color{TealAccent}(Dict. Learning)}\\[2pt]
+  $\min_{\mathbf{U},\mathbf{V}}\|\mathbf{A}-\mathbf{U}\mathbf{V}^\top\|_F^2$\\
+  {\tiny K-Means (ACE) $\mid$ PCA $\mid$ NMF $\mid$ Sparse AE}
+};
+
+\node[box, right=0.55cm of DL, minimum width=1.45cm, fill=CardBg] (Ahat) {\textbf{Approx.}\\$\hat{\mathbf{A}}=\mathbf{U}\mathbf{V}^\top$};
+\node[box, fill=NavyPrimary, text=white, right=0.45cm of Ahat, minimum width=1.05cm] (g) {\textbf{Head}\\$g(\cdot)$};
+\node[box, fill=CardBg, right=0.45cm of g, minimum width=1.35cm] (Y) {\textbf{Logits}\\$\hat{\mathbf{y}}=g(\mathbf{U}\mathbf{V}^\top)$};
+
+% Row 2: Extracted V and U directly under DL
+\node[box, below=0.45cm of DL, xshift=-0.95cm, minimum width=1.6cm, fill=white] (V) {\textbf{Concept Bank}\\$\mathbf{V}\in\mathbb{R}^{p\times k}$};
+\node[box, below=0.45cm of DL, xshift=0.95cm, minimum width=1.6cm, fill=white] (U) {\textbf{Coefficients}\\$\mathbf{U}\in\mathbb{R}^{n\times k}$};
+
+% Row 3: Strategy (bottom-left) and CATs (bottom-right), strictly below Row 2
+\node[stratmod, below=1.65cm of A, xshift=0.35cm, minimum width=4.1cm, minimum height=1.05cm] (STRAT) {%
+  \textbf{\color{AmberAccent!90!black}3. Strategy \& Localization}\\
+  {\tiny Local $\boldsymbol{\varphi}(\boldsymbol{u}) \to$ Prevalence \& Reliability}\\
+  {\tiny UMAP Strategic Cluster Graph + Spatial Maps}
+};
+
+\node[outmod, below=1.65cm of Ahat, xshift=0.5cm, minimum width=4.8cm, minimum height=1.05cm] (CAT) {%
+  \textbf{\color{EmeraldAccent}2. Concept Importance (CATs)}\\
+  {\tiny Generalized Attribution in Concept Space $\boldsymbol{u}\mapsto g(\boldsymbol{u}\mathbf{V}^\top)$}\\
+  {\tiny $\varphi_i(\boldsymbol{u})$: TCAV, Sobol, Int.~Grad, Grad$\cdot$Input, Occlusion, RISE}
+};
+
+% Clean non-crossing arrows
+\draw[->, thick, NavyPrimary] (X) -- (h);
+\draw[->, thick, NavyPrimary] (h) -- (A);
+\draw[->, thick, TealAccent] (A) -- (DL);
+\draw[->, thick, TealAccent] (DL.south -| V) -- (V.north);
+\draw[->, thick, TealAccent] (DL.south -| U) -- (U.north);
+\draw[->, thick, TealAccent] (DL) -- (Ahat);
+\draw[->, thick, NavyPrimary] (Ahat) -- (g);
+\draw[->, thick, NavyPrimary] (g) -- (Y);
+
+% Connect U and Y to CAT without crossing V or text
+\draw[->, thick, EmeraldAccent] (U.south) |- ([yshift=0.18cm]CAT.west);
+\draw[->, thick, EmeraldAccent, dashed] (Y.south) |- (CAT.east);
+
+% Connect CAT and V to STRAT cleanly
+\draw[->, thick, AmberAccent!90!black] (CAT.west) -- (STRAT.east);
+\draw[->, thick, AmberAccent!90!black, dashed] (V.west) -| (STRAT.north);
+
+\end{tikzpicture}

@@ -1,0 +1,29 @@
+# @package _global_
+defaults:
+  - override /data: phase1_cifar
+  - override /model: phase1_infovae
+  - override /callbacks: phase1
+  - override /logger: csv
+
+seed: 42
+task_name: phase_1
+tags: [phase_1, vae, latent_label_noise]
+train: true
+test: true
+
+trainer:
+  accelerator: auto
+  devices: 1
+  min_epochs: 1
+  max_epochs: 100
+  deterministic: true
+  num_sanity_val_steps: 0
+  log_every_n_steps: 20
+  gradient_clip_val: 5.0
+
+hydra:
+  run:
+    dir: ${paths.root_dir}/outputs/phase_1_${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${paths.root_dir}/outputs/phase_1_${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.num}

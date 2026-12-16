@@ -1,0 +1,7 @@
+defaults:
+  - phase1_contrastive
+  - _self_
+
+# Gaussian-like finite-variance candidate with heavier tails.
+posterior_family: student_t
+student_df: 8.0

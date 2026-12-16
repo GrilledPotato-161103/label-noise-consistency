@@ -1,0 +1,71 @@
+\section[Related Work]{Related Work}
+
+\begin{frame}{Evolution of Concept-Based Explainability}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Supervised: CAVs \& TCAV (Kim et al., 2018)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item Linear classifier between curated concept examples and counterexamples; CAV = normal to hyperplane.
+          \item \textbf{TCAV:} Directional derivatives score global class sensitivity.
+          \item \textit{Limit:} Costly manual concept dataset curation.
+        \end{itemize}
+      \end{cardbox}
+      \vspace{0.06cm}
+      \begin{cardbox}{Automatic Clustering: ACE (Ghorbani et al., 2019)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item Multi-scale segmentation + \textbf{K-Means} centroids + TCAV.
+          \item \textit{Limit:} Segment baselines induce bias; 1-hot assignment lacks compositionality.
+        \end{itemize}
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{cardbox}{Factorization: ICE \& SVD (Zhang et al., 2021)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{ICE:} \textbf{NMF} on spatial feature maps (pre-GAP) for localized concepts; importance via TCAV.
+          \item \textbf{SVD / PCA} (Zhang et al., 2021; Graziani et al., 2023): Orthogonal concept discovery.
+        \end{itemize}
+      \end{cardbox}
+      \vspace{0.06cm}
+      \begin{cardbox}{Recursive NMF: CRAFT (Fel et al., 2023)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{NMF} post-GAP (location-invariant) + \textbf{Sobol indices}.
+          \item Connects to \textbf{Sparse AEs} / superposition (Makhzani \& Frey, 2014; Elhage et al., 2022).
+        \end{itemize}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Positioning This Work Against Prior Concept XAI}
+  \centering
+  \renewcommand{\arraystretch}{1.22}
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Method} & \textbf{Concept Extraction} & \textbf{Spatial Localization} & \textbf{Importance Estimator} & \textbf{Local / Guarantees} \\
+    \midrule
+    \textbf{TCAV} {\tiny(Kim et al., 2018)} & Manual Linear SVM & No & Directional Derivative & Global only / None \\
+    \textbf{ACE} {\tiny(Ghorbani et al., 2019)} & K-Means on segments & Patch crops & TCAV & Global / None \\
+    \textbf{ICE} {\tiny(Zhang et al., 2021)} & NMF / SVD (pre-GAP) & Spatial feature maps & TCAV & Global / Invertible \\
+    \textbf{CRAFT} {\tiny(Fel et al., 2023)} & Recursive NMF (post-GAP) & Crop attribution & Sobol indices & Global / None \\
+    \midrule
+    \rowcolor{SoftBlueBg}
+    \textbf{Holistic Framework (Ours)} & \textbf{Unified Dict. Learning} & \textbf{Crops + Pre-GAP / UMAP} & \textbf{7+ CATs (IG, RISE, \dots)} & \textbf{Local $\boldsymbol{\varphi}(\boldsymbol{u})$ + Thms 3.1--3.2} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{0.25cm}
+  \begin{takeawaybox}{What Was Missing Before This Paper?}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item No common mathematical formulation to compare K-Means, PCA/SVD, NMF, and Sparse AEs fairly.
+      \item No standardized quantitative benchmarks for \textbf{concept quality} or \textbf{importance faithfulness}.
+      \item Prior focus was \textbf{global} (class-level), leaving instance-level strategies and false positives unexplored.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}

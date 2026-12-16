@@ -1,0 +1,19 @@
+_target_: src.data.datamodule.ebomlc.EBOMLCDataModule
+clean_fraction: 0.25
+seed: 42
+
+datamodule:
+  _target_: src.data.datamodule.synthetic.SyntheticImageDataModule
+  num_classes: 10
+  train_size: 64
+  val_size: 16
+  test_size: 16
+  batch_size: 8
+
+noise_scheme:
+  _target_: src.data.components.label_noise.classification.GraphStructuredNoise
+  num_classes: 10
+  topology: ring
+  noise_rate: 0.4
+  num_propagations: 1
+  seed: 123

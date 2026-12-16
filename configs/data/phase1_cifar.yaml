@@ -1,0 +1,12 @@
+_target_: src.data.datamodule.phase1.Phase1CIFARDataModule
+data_dir: ${paths.data_dir}
+batch_size: 128
+num_workers: 0
+pin_memory: true
+cifar100_fraction: 1.0
+include_cifar100: false
+# Unused in the default CIFAR-10-only experiment.
+cifar100_category_mapping: null
+require_all_categories: true
+seed: ${seed}
+download: true

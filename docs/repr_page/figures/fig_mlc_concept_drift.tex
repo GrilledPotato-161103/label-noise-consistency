@@ -1,0 +1,33 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  bad/.style={draw=CrimsonAccent!80, fill=SoftRedBg!70, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.8pt},
+  good/.style={draw=EmeraldAccent, fill=SoftGreenBg!75, rounded corners=3.5pt, align=center, font=\scriptsize, inner sep=4.5pt, line width=0.85pt},
+  tag/.style={font=\scriptsize\bfseries, align=left}
+]
+
+% Row 1: Unconstrained Drift Loop
+\node[tag, text=CrimsonAccent] (t1) {\textbf{(A) Unconstrained Bi-Level MLC: Concept Drift Loop}};
+
+\node[bad, below=0.14cm of t1.south west, anchor=north west, minimum width=2.3cm] (b1) {\textbf{70\% Semantic Noise}\\$\tilde{y}$ on latent mesh\\{\tiny (high class overlap)}};
+\node[bad, right=0.52cm of b1, minimum width=2.75cm] (b2) {\textbf{Activation Map Instability}\\$h_\theta(\boldsymbol{x})$ drifts across epochs\\{\tiny (sky/border shortcuts, fragmented CAM)}};
+\node[bad, right=0.52cm of b2, minimum width=2.75cm] (b3) {\textbf{Corrupted Detached Input}\\$\texttt{MetaNet}_w(h_\theta(\boldsymbol{x}),\tilde{y})$\\{\tiny receives drifted representations}};
+\node[bad, right=0.52cm of b3, minimum width=2.55cm] (b4) {\textbf{Biased Label Flips}\\Overconfident errors\\{\tiny \& clean-label damage (11--25\%)}};
+
+\draw[->, thick, CrimsonAccent] (b1) -- (b2);
+\draw[->, thick, CrimsonAccent] (b2) -- (b3);
+\draw[->, thick, CrimsonAccent] (b3) -- (b4);
+\draw[->, thick, CrimsonAccent, dashed] (b4.south) -- ++(0,-0.28) -| node[pos=0.25, below, font=\tiny\bfseries, text=CrimsonAccent] {Lower-level updates lock in spurious shortcuts \& drift} (b2.south);
+
+% Row 2: Concept-Preserving MLC
+\node[tag, text=EmeraldAccent, below=0.85cm of b1.south west, anchor=north west] (t2) {\textbf{(B) Proposed Direction: Concept-Preserving Sustainable MLC}};
+
+\node[good, below=0.14cm of t2.south west, anchor=north west, minimum width=2.3cm] (g1) {\textbf{Clean Anchor Bank}\\$\mathbf{V}_{\text{anchor}}$ via NMF\\{\tiny ($\mathbf{U},\mathbf{V}\ge 0$ on anchors)}};
+\node[good, right=0.52cm of g1, minimum width=2.85cm] (g2) {\textbf{Semantic Preservation}\\Constrain drift of $\mathbf{U}_t$ \& $\mathbf{V}_t$\\{\tiny ($\mathcal{L}_{\text{concept}}$ + Hungarian/FID check)}};
+\node[good, right=0.52cm of g2, minimum width=2.75cm] (g3) {\textbf{Stable Foreground Concepts}\\Consistent object parts\\{\tiny aligned across epochs $t$}};
+\node[good, right=0.52cm of g3, minimum width=2.45cm] (g4) {\textbf{Sustainable Bi-Level}\\Higher repair recall\\{\tiny \& lower clean-label damage}};
+
+\draw[->, thick, EmeraldAccent] (g1) -- (g2);
+\draw[->, thick, EmeraldAccent] (g2) -- (g3);
+\draw[->, thick, EmeraldAccent] (g3) -- (g4);
+
+\end{tikzpicture}

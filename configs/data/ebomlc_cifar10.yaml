@@ -1,0 +1,18 @@
+_target_: src.data.datamodule.ebomlc.EBOMLCCIFAR10DataModule
+membership_cache_path: ${paths.root_dir}/outputs/phase_2_mesh_contrastive_scale1p5_noise70_seed42/noisy_labels.npz
+membership_cache_dir: ${paths.data_dir}/kde_membership_cache
+kde_checkpoint: null
+data_dir: ${paths.data_dir}
+batch_size: 128
+clean_fraction: 0.02
+validation_fraction: 0.1
+seed: ${seed}
+noise_seed: ${seed}
+# KDE flip selection mode: "random" (uniform), "entropy_rank" (top membership entropy), or "saved".
+selection_mode: random
+# Fraction in [0, 1] (e.g. 0.7) or set flip_percent in [0, 100] (e.g. 70) with noise_rate: null.
+noise_rate: 0.7
+flip_percent: null
+temperature: 1.0
+mesh_scale: 1.5
+bandwidth_factor: 1.0

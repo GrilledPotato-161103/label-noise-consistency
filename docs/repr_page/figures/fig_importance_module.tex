@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={draw=NavyPrimary, fill=white, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt, line width=0.7pt},
+  op/.style={draw=TealAccent, fill=SoftBlueBg, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt, line width=0.8pt},
+  eval/.style={draw=AmberAccent!90!black, fill=SoftAmberBg, rounded corners=3pt, align=left, font=\scriptsize, inner sep=4.5pt, line width=0.8pt}
+]
+
+% Left: CAT module flow
+\node[box, fill=CardBg, minimum width=1.65cm] (u) {\textbf{Concept Coords}\\$\boldsymbol{u}=(u_1,\dots,u_k)$};
+\node[op, right=0.45cm of u, minimum width=2.25cm] (pert) {\textbf{Concept Operator}\\$\nabla_{\boldsymbol{u}},\ \boldsymbol{u}\odot\mathbf{m},$\\$\boldsymbol{u}'+\alpha(\boldsymbol{u}-\boldsymbol{u}')$};
+\node[box, right=0.45cm of pert, minimum width=1.6cm] (rec) {\textbf{Activation Map}\\$\tilde{\boldsymbol{a}} = \tilde{\boldsymbol{u}}\mathbf{V}^\top$};
+\node[box, fill=NavyPrimary, text=white, right=0.45cm of rec, minimum width=1.05cm] (g) {\textbf{Head}\\$g(\tilde{\boldsymbol{a}})$};
+
+\node[box, fill=SoftGreenBg, draw=EmeraldAccent, below=0.52cm of pert, xshift=0.82cm, minimum width=5.4cm] (phi) {%
+  \textbf{\color{EmeraldAccent}Concept Attribution Score $\varphi_i(\boldsymbol{u})$}\\
+  {\tiny Sensitivity of class logit $y=g(\boldsymbol{u}\mathbf{V}^\top)$ to concept $i$}\\
+  {\tiny \textit{Existing}: TCAV ($\nabla_{\boldsymbol{u}_i}$), Sobol \;\textbar\; \textit{7 New}: Grad$\cdot$In, IG, SmoothG, VarG, Occ, HSIC, RISE}
+};
+
+\draw[->, thick, NavyPrimary] (u) -- (pert);
+\draw[->, thick, TealAccent] (pert) -- (rec);
+\draw[->, thick, NavyPrimary] (rec) -- (g);
+\draw[->, thick, EmeraldAccent, dashed] (u.south) -- (phi.north -| u.south);
+\draw[->, thick, EmeraldAccent] (g.south) -- (phi.north -| g.south);
+
+% Right: Faithfulness evaluation loop
+\node[eval, right=0.85cm of g, yshift=-0.52cm, text width=4.05cm] (metrics) {%
+  \textbf{\color{NavyPrimary}Faithfulness Metrics (Pixel XAI $\to$ Concepts)}\\[2pt]
+  \textbf{1. C-Deletion ($\downarrow$):} Zero top-$m$ concepts by $\varphi_i(\boldsymbol{u})$; measure AUC of $g(\boldsymbol{u}_{\text{del}}\mathbf{V}^\top)$.\\[2pt]
+  \textbf{2. C-Insertion ($\uparrow$):} Start from $\mathbf{0}$, add top-$m$ concepts by $\varphi_i(\boldsymbol{u})$; measure AUC.\\[2pt]
+  \textbf{3. C-$\mu$Fidelity ($\uparrow$):} Corr between random concept masking drop \& $\sum_{i\in S}\varphi_i(\boldsymbol{u})$.
+};
+
+\draw[->, thick, AmberAccent!90!black] (phi.east) -- ++(0.35,0) |- (metrics.west);
+
+\end{tikzpicture}

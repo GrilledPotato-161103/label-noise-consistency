@@ -11,6 +11,11 @@ setup(
     url="https://github.com/user/project",
     install_requires=["lightning", "hydra-core"],
     packages=find_packages(),
+    package_data={
+        "src.utils.viz": ["*.js"],
+        "src.models.utils": ["UPSTREAM.json"],
+        "src.utils.viz.corrector": ["*.html", "*.js", "*.css"],
+    },
     # use this to customize global commands available in the terminal after installing the package
     entry_points={
         "console_scripts": [

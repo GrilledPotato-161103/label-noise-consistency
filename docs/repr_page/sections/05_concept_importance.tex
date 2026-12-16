@@ -1,0 +1,75 @@
+\section[Concept Importance]{Concept Importance: PoV \& Evaluation}
+
+\begin{frame}{Point of View: Concept Importance as Generalized Attribution}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.41\textwidth}
+      \begin{cardbox}{Why Extraction Alone Is Insufficient}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item Reconstructing $\mathbf{A} \approx \mathbf{U}\mathbf{V}^\top$ does \emph{not} imply every frequent concept drives predictions.
+          \item \textit{Confirmation bias:} ``Grass'' strongly activates on St.~Bernard photos, yet may not drive the logit.
+        \end{itemize}
+      \end{cardbox}
+      \vspace{0.06cm}
+      \begin{defbox}{Concept ATtributions (CATs)}
+        \footnotesize
+        Feed reconstructed activations into $g$: $y = g(\boldsymbol{u}\mathbf{V}^\top)$.
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{Existing:} TCAV ($\nabla_{\boldsymbol{u}_i}g$), Sobol (CRAFT).
+          \item \textbf{7 New CATs:} Grad$\cdot$Input, SmoothGrad, Integrated Gradients, VarGrad, Occlusion, HSIC, RISE.
+        \end{itemize}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \begin{defbox}{Exact CAT Formulations (Eqs. 5--8)}
+        \scriptsize
+        \setlength{\abovedisplayskip}{2pt}
+        \setlength{\belowdisplayskip}{2pt}
+        \begin{align*}
+          \text{\textbf{TCAV:}}\quad & \varphi_i(\boldsymbol{u}) = \nabla_{\boldsymbol{u}_i} g(\boldsymbol{u}\mathbf{V}^\top) \\[3pt]
+          \text{\textbf{Sobol:}}\quad & \varphi_i(\boldsymbol{u}) = \frac{\mathbb{E}_{\mathbf{m}_{\sim i}}\!\big(\mathbb{V}_{\mathbf{m}}(g((\boldsymbol{u}\odot\mathbf{m})\mathbf{V}^\top)\mid\mathbf{m}_{\sim i})\big)}{\mathbb{V}(g((\boldsymbol{u}\odot\mathbf{m})\mathbf{V}^\top))} \\[3pt]
+          \text{\textbf{Int.~Grad:}}\quad & \varphi_i(\boldsymbol{u}) = (\boldsymbol{u}_i - \boldsymbol{u}'_i)\!\int_0^1 \!\nabla_{\boldsymbol{u}_i} g\!\big((\boldsymbol{u}'\alpha + (1\!-\!\alpha)(\boldsymbol{u}-\boldsymbol{u}'))\mathbf{V}^\top\big) d\alpha \\[3pt]
+          \text{\textbf{SmoothG:}}\quad & \varphi_i(\boldsymbol{u}) = \mathbb{E}_{\boldsymbol{\delta}\sim\mathcal{N}(\mathbf{0},\mathbf{I}\sigma)}\!\big(\nabla_{\boldsymbol{u}_i} g((\boldsymbol{u}+\boldsymbol{\delta})\mathbf{V}^\top)\big)
+        \end{align*}
+      \end{defbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept Importance Module \& Faithfulness Evaluation}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/fig_importance_module}}
+  \vspace{0.14cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{cardbox}{C-Deletion ($\downarrow$)}
+        \scriptsize Sequentially set top-$m$ ranked concept coordinates $u_i \leftarrow 0$; compute AUC of $g(\boldsymbol{u}_{\text{del}}\mathbf{V}^\top)$. Lower = sharper drop.
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{cardbox}{C-Insertion ($\uparrow$)}
+        \scriptsize Start from $\boldsymbol{u}=\mathbf{0}$ and add top-$m$ concepts by $\varphi_i(\boldsymbol{u})$; compute AUC. Higher = faster recovery.
+      \end{cardbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{cardbox}{C-$\mu$Fidelity ($\uparrow$)}
+        \scriptsize Correlation between output drops under random concept removals and sum of assigned $\varphi_i(\boldsymbol{u})$.
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Test Performance: Faithfulness Across CATs \& Network Layers}
+  \begin{center}
+    \includegraphics[height=0.45\textheight,keepaspectratio]{assets/paper_figs/fig4_concept_importance_curves.png}
+  \end{center}
+  \vspace{0.02cm}
+  {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~4:} \textbf{(a)} C-Deletion and C-Insertion curves on ResNet50 (10 ImageNet classes, 25 concepts). \textbf{(b)} C-Deletion ($\downarrow$), C-Insertion ($\uparrow$), and C-$\mu$Fidelity ($\uparrow$) across ResNet50 blocks $B_2 \to B_5$ for 8 CATs (dashed black = mean trend).}
+  \vspace{0.08cm}
+  \begin{takeawaybox}{Key Empirical Observations}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Integrated Gradients} and \textbf{Sobol} show the steepest drop on C-Deletion and fastest rise on C-Insertion.
+      \item Across all 3 faithfulness metrics, scores improve dramatically toward the \textbf{penultimate layer ($B_5$)}, motivating theoretical optimality analysis at $B_5$.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}

@@ -1,6 +1,11 @@
 # --------- pytorch --------- #
 torch>=2.0.0
 torchvision>=0.15.0
+numpy>=1.24.0
+scikit-learn>=1.5,<2
+scipy>=1.10,<2
+matplotlib>=3.8,<4
+plotly>=5.18,<7
 lightning>=2.0.0
 torchmetrics>=0.11.4
 
@@ -10,7 +15,7 @@ hydra-colorlog==1.2.0
 hydra-optuna-sweeper==1.2.0
 
 # --------- loggers --------- #
-# wandb
+wandb>=0.19,<1
 # neptune-client
 # mlflow
 # comet-ml

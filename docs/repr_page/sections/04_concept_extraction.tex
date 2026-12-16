@@ -1,0 +1,115 @@
+\section[Concept Extraction]{Concept Extraction: Perspective \& Proposed Evaluation}
+
+\begin{frame}{Dictionary Learning Formulation (Eqs. 1--4)}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.60\textwidth}
+      \begin{defbox}{Unified Optimization Objective}
+        \footnotesize
+        \[
+          (\mathbf{U}^\star, \mathbf{V}^\star) = \arg\min_{\mathbf{U},\mathbf{V}} \|\mathbf{A} - \mathbf{U}\mathbf{V}^\top\|_F^2
+        \]
+        \[
+          \text{s.t.}\;\;
+          \begin{cases}
+            \forall i,\, \boldsymbol{u}_i \in \{\mathbf{e}_1,\dots,\mathbf{e}_k\} & \text{(K-Means: ACE [27])} \\
+            \mathbf{V}^\top\mathbf{V} = \mathbf{I} & \text{(PCA / SVD [28, 30])} \\
+            \mathbf{U} \ge 0,\; \mathbf{V} \ge 0 & \text{(NMF: CRAFT [29], ICE [28])} \\
+            \mathbf{U} = \boldsymbol{\psi}(\mathbf{A}),\, \|\mathbf{U}\|_0 \le K & \text{(Sparse AE [40])}
+          \end{cases}
+        \]
+        \vspace{2pt}
+        where $\mathbf{e}_i$ is the $i$-th canonical basis vector, $\mathbf{I}$ the identity, and $\boldsymbol{\psi}$ a learned encoder.
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{cardbox}{Geometric Trade-Offs}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{K-Means (ACE):} 1-hot centroids ($\|\boldsymbol{u}_i\|_0=1$); zero OOD risk, but cannot compose concepts.
+          \item \textbf{PCA / SVD:} Optimal $\ell_2$ (Eckart--Young--Mirsky), but orthogonal, unstable within a class, \& yields negative/OOD values.
+          \item \textbf{NMF (CRAFT/ICE):} Additive parts-based coding; accommodates neuron \emph{superposition}.
+        \end{itemize}
+      \end{cardbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept Extraction Module: Factorization \& Constraint Regimes}
+  \centering
+  \resizebox{0.96\textwidth}{!}{\input{figures/fig_dict_learning_module}}
+  \vspace{0.18cm}
+  \begin{takeawaybox}{Overcomplete Dictionaries \& Superposition}
+    \scriptsize
+    Combining class dictionaries yields overcomplete bases ($k > p$), letting non-orthogonal constraints like \textbf{NMF} and \textbf{Sparse Autoencoders} disentangle superposed polysemantic neurons into interpretable parts.
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Qualitative Comparison of Extracted Concepts}
+  \begin{center}
+    \includegraphics[width=0.88\textwidth]{assets/paper_figs/fig2_rabbit_concepts.png}
+  \end{center}
+  \vspace{0.04cm}
+  {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~2:} Top-3 most important concepts ($C_1, C_2, C_3$) for the \emph{rabbit} class in ResNet50 (ImageNet), visualized via crops maximizing $U(\boldsymbol{x})_i$.}
+  \vspace{0.1cm}
+  \begin{takeawaybox}{Qualitative Takeaway}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{K-Means} captures whole-instance prototypes with mixed parts; \textbf{PCA} mixes background/grass with object parts.
+      \item \textbf{NMF} and \textbf{Sparse Autoencoder} isolate coherent, parts-based semantic concepts ($C_1$: head/eye, $C_2$: ears, $C_3$: fur/body) despite slightly higher reconstruction error than PCA.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Proposed Concept Extraction Metrics \& Benchmark (Table 1)}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{defbox}{Five Dictionary-Quality Metrics}
+        \begin{enumerate}\setlength{\itemsep}{2pt}
+          \item \textbf{Relative $\ell_2$ ($\downarrow$):} Reconstruction error $\|\mathbf{A}-\mathbf{U}\mathbf{V}^\top\|$.
+          \item \textbf{Sparsity ($\uparrow$):} Inactive concept fraction ($1 - \|\boldsymbol{u}\|_0/k$).
+          \item \textbf{Stability ($\downarrow$):} $K$-fold CAV consistency via Hungarian matching + cosine similarity.
+          \item \textbf{FID ($\downarrow$):} $1$-Wasserstein $\mathcal{W}_1(\mu_{\boldsymbol{a}}, \mu_{\boldsymbol{u}})$ between real and reconstructed activations.
+          \item \textbf{OOD ($\downarrow$):} Deep-KNN distance of reconstructions from real activations.
+        \end{enumerate}
+      \end{defbox}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      {\scriptsize\textbf{Paper Table~1:} Penultimate layer across 10 ImageNet classes ($n=16$k/class) on EfficientNetV2 / ResNet50 / MobileNetV2.}
+      \vspace{0.1cm}
+      \renewcommand{\arraystretch}{1.22}
+      \setlength{\tabcolsep}{3pt}
+      \resizebox{\linewidth}{!}{%
+      \scriptsize
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Metric (Eff / R50 / Mob)} & \textbf{PCA} & \textbf{KMeans} & \textbf{NMF} \\
+        \midrule
+        Relative $\ell_2$ ($\downarrow$) & \textbf{0.60 / 0.54 / 0.73} & 0.72 / 0.66 / 0.84 & 0.63 / 0.57 / 0.75 \\
+        Sparsity ($\uparrow$) & 0.00 / 0.00 / 0.00 & \textbf{0.95 / 0.95 / 0.95} & 0.68 / 0.44 / 0.64 \\
+        Stability ($\downarrow$) & 0.41 / 0.38 / 0.43 & \textbf{0.07 / 0.08 / 0.04} & 0.17 / 0.14 / 0.16 \\
+        FID ($\downarrow$) & 0.47 / \textbf{0.17} / \textbf{0.24} & 0.46 / 0.21 / 0.33 & \textbf{0.38} / 0.21 / \textbf{0.24} \\
+        OOD ($\downarrow$) & 2.44 / 0.36 / 0.16 & \textbf{1.76 / 0.29 / 0.15} & 1.98 / \textbf{0.29 / 0.15} \\
+        \bottomrule
+      \end{tabular}%
+      }
+      \vspace{0.15cm}
+      \begin{takeawaybox}{Why NMF Wins Overall}
+        \textbf{NMF} achieves the best Pareto balance: near-PCA reconstruction \& FID, high sparsity, strong stability, and low OOD drift.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Layer-Wise Concept Extraction: Why the Last Layer?}
+  \begin{center}
+    \includegraphics[width=0.86\textwidth]{assets/paper_figs/fig3_layer_extraction_metrics.png}
+  \end{center}
+  \vspace{0.04cm}
+  {\scriptsize\color{MutedSlate}\textbf{Paper Fig.~3:} Concept extraction metrics across ResNet50 blocks ($B_2 \to B_5$), averaged over 10 ImageNet classes ($16$k images/class). Methods: PCA (\texttt{- - -}), NMF (\texttt{-----}), K-Means (\texttt{$\cdots\cdots$}).}
+  \vspace{0.1cm}
+  \begin{cardbox}{Empirical Justification for Deep / Penultimate Decomposition}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item Prior work (ACE, ICE, CRAFT) decomposed late layers without quantitative proof.
+      \item Across blocks $B_2 \to B_5$, \textbf{OOD} and \textbf{FID} drop sharply toward the final block ($B_4$--$B_5$) while NMF \textbf{Sparsity} rises---confirming deeper layers form a cleaner, disentangled concept manifold.
+    \end{itemize}
+  \end{cardbox}
+\end{frame}

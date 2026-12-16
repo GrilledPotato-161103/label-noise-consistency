@@ -1,0 +1,164 @@
+\ProvidesPackage{theme_holistic}[2026/12/11 Holistic Concept XAI Beamer Theme]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{amsmath,amssymb,mathtools,bm}
+\RequirePackage{booktabs,array,tabularx,colortbl,multirow}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc,backgrounds,shadows.blur}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{ragged2e}
+
+% Palette
+\definecolor{NavyPrimary}{HTML}{14284B}
+\definecolor{TealAccent}{HTML}{1E6091}
+\definecolor{AmberAccent}{HTML}{D97706}
+\definecolor{EmeraldAccent}{HTML}{047857}
+\definecolor{CrimsonAccent}{HTML}{BE123C}
+\definecolor{PurpleAccent}{HTML}{6D28D9}
+\definecolor{SlateText}{HTML}{1E293B}
+\definecolor{MutedSlate}{HTML}{64748B}
+\definecolor{CardBg}{HTML}{F4F7FA}
+\definecolor{SoftBlueBg}{HTML}{EFF6FF}
+\definecolor{SoftAmberBg}{HTML}{FFFBEB}
+\definecolor{SoftGreenBg}{HTML}{ECFDF5}
+\definecolor{SoftRedBg}{HTML}{FFF1F2}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+
+% Beamer core colors
+\setbeamercolor{normal text}{fg=SlateText,bg=white}
+\setbeamercolor{structure}{fg=NavyPrimary}
+\setbeamercolor{frametitle}{fg=NavyPrimary,bg=white}
+\setbeamercolor{framesubtitle}{fg=TealAccent}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=SoftBlueBg}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{date}{fg=BorderGray}
+\setbeamercolor{item}{fg=TealAccent}
+\setbeamercolor{subitem}{fg=AmberAccent}
+\setbeamercolor{caption name}{fg=NavyPrimary}
+
+% Fonts
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize,series=\normalfont}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small,series=\normalfont}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{caption}{size=\scriptsize}
+
+% Clean layout
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm, text margin right=0.55cm}
+
+% Itemize bullets
+\setbeamertemplate{itemize item}{\tikz[baseline=-0.55ex]\fill[TealAccent] (0,0) circle (1.8pt);}
+\setbeamertemplate{itemize subitem}{\tikz[baseline=-0.55ex]\fill[AmberAccent] (0,0) rectangle (3pt,3pt);}
+
+% Frametitle template
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.68cm,dp=0.14cm,leftskip=0.55cm,rightskip=0.55cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+    \hfill%
+    {\scriptsize\color{MutedSlate}\bfseries\insertsectionhead}%
+    \ifx\insertframesubtitle\@empty\else%
+      \\[-0.1em]{\usebeamerfont{framesubtitle}\color{TealAccent}\insertframesubtitle}%
+    \fi%
+  \end{beamercolorbox}%
+  \nointerlineskip%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[TealAccent, line width=1.1pt] ($(current page.north west)+(0,-0.82cm)$) -- ($(current page.north east)+(0,-0.82cm)$);
+    \draw[AmberAccent, line width=1.2pt] ($(current page.north west)+(0,-0.82cm)$) -- ($(current page.north west)+(2.4cm,-0.82cm)$);
+  \end{tikzpicture}%
+  \vspace{0.06cm}%
+}
+
+% Footline template
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.42cm,dp=0.14cm,leftskip=0.55cm,rightskip=0.55cm]{footline}%
+    \color{MutedSlate}\scriptsize%
+    \textbf{Fel et al. (NeurIPS 2023)} $\cdot$ Holistic Concept Extraction \& Importance%
+    \hfill%
+    \insertframenumber\,/\,\inserttotalframenumber%
+  \end{beamercolorbox}%
+}
+
+% Styled callout boxes
+\newtcolorbox{defbox}[1]{%
+  enhanced,
+  colback=SoftBlueBg,
+  colframe=TealAccent,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=2.5pt,
+  before skip=2pt, after skip=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=2pt
+}
+
+\newtcolorbox{thmbox}[1]{%
+  enhanced,
+  colback=SoftAmberBg,
+  colframe=AmberAccent!85!black,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  borderline west={2.5pt}{0pt}{AmberAccent!90!black},
+  boxrule=0.6pt,
+  arc=2.5pt,
+  before skip=2pt, after skip=2pt,
+  left=6pt, right=5pt, top=3pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=2pt
+}
+
+\newtcolorbox{takeawaybox}[1]{%
+  enhanced,
+  colback=SoftGreenBg,
+  colframe=EmeraldAccent,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=2.5pt,
+  before skip=2pt, after skip=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=2pt
+}
+
+\newtcolorbox{cardbox}[1]{%
+  enhanced,
+  colback=CardBg,
+  colframe=BorderGray,
+  coltitle=NavyPrimary,
+  colbacktitle=BorderGray!45!white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=2.5pt,
+  before skip=2pt, after skip=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=2pt
+}
+
+% Section divider slide
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[NavyPrimary] (current page.south west) rectangle (current page.north east);
+      \fill[TealAccent, opacity=0.35] (current page.north east) -- ($(current page.north east)+(-5.5cm,0)$) -- ($(current page.south east)+(-2.2cm,0)$) -- (current page.south east) -- cycle;
+      \fill[AmberAccent] ($(current page.west)+(0.85cm,0.95cm)$) rectangle ($(current page.west)+(1.05cm,-0.95cm)$);
+      \node[anchor=west, text=AmberAccent, font=\small\bfseries] at ($(current page.west)+(1.35cm,0.72cm)$) {SECTION \thesection};
+      \node[anchor=west, text=white, font=\Large\bfseries, text width=12.5cm, align=flush left] at ($(current page.west)+(1.35cm,-0.15cm)$) {\insertsection};
+    \end{tikzpicture}
+  \end{frame}
+}
+
+% Helper macro for small colored pills
+\newcommand{\pill}[2]{%
+  \tikz[baseline=(X.base)] \node[fill=#1!14, draw=#1!60, text=#1!90!black, rounded corners=2pt, inner xsep=4pt, inner ysep=1.5pt, font=\scriptsize\bfseries] (X) {#2};%
+}

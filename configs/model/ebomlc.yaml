@@ -1,0 +1,35 @@
+_target_: src.models.ebomlc_module.EBOMLCLitModule
+num_classes: 10
+rho: 0.2
+upper_loss_mode: probabilities
+
+net:
+  _target_: src.models.components.label_correction.TinyImageClassifier
+  num_classes: ${model.num_classes}
+  channels: 3
+  width: 16
+
+meta_net:
+  _target_: src.models.components.label_correction.LabelCorrectionNetwork
+  feature_dim: 3072
+  num_classes: ${model.num_classes}
+  embedding_dim: 128
+  hidden_dim: 128
+  dropout: 0.3
+
+# Supply a frozen feature network for research experiments; null flattens inputs.
+feature_extractor: null
+
+optimizer:
+  _target_: src.optim.ebomlc.EBOMLC
+  _partial_: true
+  lr: 0.01
+  meta_lr: 0.0003
+  inner_lr: null
+  delta: 0.25
+  xi: 0.5
+  momentum: 0.9
+  weight_decay: 0.0005
+  meta_update: adam
+  amsgrad: true
+  max_grad_norm: 5.0

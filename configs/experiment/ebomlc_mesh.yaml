@@ -1,0 +1,41 @@
+# @package _global_
+defaults:
+  - override /data: ebomlc_cifar10
+  - override /model: ebomlc
+  - override /callbacks: ebomlc
+  - override /logger: csv
+
+seed: 42
+task_name: ebomlc_mesh
+tags: [ebomlc, cifar10, mesh_noise_70pct, local]
+train: true
+test: true
+
+model:
+  optimizer:
+    lr: 0.01
+    max_grad_norm: 5.0
+
+callbacks:
+  early_stopping: null
+  rich_progress_bar: null
+  model_summary: null
+  artifact_report:
+    _target_: src.utils.loggers.artifact_training.ArtifactTrainingReport
+    output_dir: ${paths.output_dir}
+
+trainer:
+  accelerator: cpu
+  devices: 1
+  precision: 32-true
+  min_epochs: 50
+  max_epochs: 50
+  deterministic: true
+  num_sanity_val_steps: 0
+  enable_progress_bar: false
+  enable_model_summary: false
+  log_every_n_steps: 50
+
+hydra:
+  run:
+    dir: ${paths.root_dir}/outputs/ebomlc_mesh_${now:%Y-%m-%d_%H-%M-%S}

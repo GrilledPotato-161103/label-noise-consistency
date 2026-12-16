@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - ebomlc_mesh
+  - override /logger: ebomlc_wandb
+  - _self_
+
+tags: [ebomlc, cifar10, mesh_noise_70pct, local, wandb, continued_200epochs]
+
+trainer:
+  min_epochs: 200
+  max_epochs: 200
+
+callbacks:
+  wandb_history:
+    _target_: src.utils.loggers.wandb_history.WandbArtifactHistory
+    output_dir: ${paths.output_dir}
