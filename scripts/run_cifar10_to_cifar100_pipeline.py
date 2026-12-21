@@ -75,9 +75,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--noise-type", type=str, default="symmetric", choices=("symmetric", "superclass"))
     parser.add_argument("--flip-percent", type=float, default=40.0)
     parser.add_argument("--epochs", type=int, default=100)
+    parser.add_argument("--backbone-epochs", type=int, default=100)
+    parser.add_argument("--backbone-batch-size", type=int, default=128)
+    parser.add_argument("--backbone-lr", type=float, default=0.1)
+    parser.add_argument("--backbone-num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--accelerator", type=str, default="gpu")
     parser.add_argument("--prune-unselected", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--wandb", action="store_true", help="Log every EBOMLC run and final summary to W&B.")
+    parser.add_argument("--wandb-project", type=str, default="label-noise-consistency")
+    parser.add_argument("--wandb-group", type=str, default=None)
+    parser.add_argument("--wandb-entity", type=str, default=None)
     return parser.parse_args()
 
 
@@ -131,6 +139,34 @@ def main() -> None:
         write_status(status_path, status)
 
     try:
+        # Stage 0: Train CIFAR-10 ResNet-18 backbone if candidate checkpoints are not yet on disk.
+        trace_path = backbone_dir / "candidate_checkpoints.jsonl"
+        if not manifest_path.is_file() and not trace_path.is_file():
+            update("train_cifar10_backbone")
+            bb_cmd = [
+                python_exe,
+                "scripts/train_cifar10_backbone.py",
+                "--data-dir",
+                args.data_dir,
+                "--output-dir",
+                str(backbone_dir),
+                "--stem",
+                "cifar",
+                "--epochs",
+                str(args.backbone_epochs),
+                "--batch-size",
+                str(args.backbone_batch_size),
+                "--lr",
+                str(args.backbone_lr),
+                "--seed",
+                str(args.seed),
+                "--num-workers",
+                str(args.backbone_num_workers),
+                "--device",
+                "cuda" if args.accelerator == "gpu" else args.accelerator,
+            ]
+            run_step(bb_cmd, repo_root, log_path)
+
         # Stage 1: Select 1/2^n checkpoints & compute CIFAR-100 Global Per-Coordinate RMS = 1 scales.
         if not manifest_path.is_file():
             update("select_stride_checkpoints")
@@ -166,10 +202,17 @@ def main() -> None:
             run_dir_arg = str(run_dir).replace("\\", "/")
             scale = float(entry.get("feature_scale", 1.0))
 
+            experiment_cfg = (
+                "ebomlc_cifar10_to_cifar100_wandb" if args.wandb else "ebomlc_cifar10_to_cifar100"
+            )
+            wandb_group = (
+                args.wandb_group
+                or f"c10-to-c100-{args.noise_type}{int(args.flip_percent)}-seed{args.seed}"
+            )
             cmd = [
                 python_exe,
                 "src/train.py",
-                "experiment=ebomlc_cifar10_to_cifar100",
+                f"experiment={experiment_cfg}",
                 f"model.net.checkpoint_path={ckpt_file}",
                 f"model.net.feature_scale={scale}",
                 f"data.noise_type={args.noise_type}",
@@ -180,6 +223,17 @@ def main() -> None:
                 f"seed={args.seed}",
                 f"hydra.run.dir={run_dir_arg}",
             ]
+            if args.wandb:
+                run_name = f"c10-to-c100-{ckpt_id}-{args.noise_type}{int(args.flip_percent)}-s{args.seed}"
+                cmd.extend(
+                    [
+                        f"logger.wandb.project={args.wandb_project}",
+                        f"logger.wandb.group={wandb_group}",
+                        f"logger.wandb.name={run_name}",
+                    ]
+                )
+                if args.wandb_entity:
+                    cmd.append(f"logger.wandb.entity={args.wandb_entity}")
             run_step(cmd, repo_root, log_path)
             status["completed_checkpoints"].append(ckpt_id)
             update("ebomlc_training", current_checkpoint=None)
@@ -204,6 +258,22 @@ def main() -> None:
             "--seed",
             str(args.seed),
         ]
+        if args.wandb:
+            wandb_group = (
+                args.wandb_group
+                or f"c10-to-c100-{args.noise_type}{int(args.flip_percent)}-seed{args.seed}"
+            )
+            eval_cmd.extend(
+                [
+                    "--wandb",
+                    "--wandb-project",
+                    args.wandb_project,
+                    "--wandb-group",
+                    wandb_group,
+                ]
+            )
+            if args.wandb_entity:
+                eval_cmd.extend(["--wandb-entity", args.wandb_entity])
         run_step(eval_cmd, repo_root, log_path)
         update("done", status="complete", current_checkpoint=None)
 

@@ -1,0 +1,30 @@
+# @package _global_
+# Untouched EBOMLC on CIFAR-100 (frozen CIFAR-10 ResNet-18 1/2^n checkpoint) with W&B logging.
+# Example:
+#   conda run --no-capture-output --prefix ./venv python src/train.py \
+#     experiment=ebomlc_cifar10_to_cifar100_wandb \
+#     model.net.checkpoint_path=outputs/cifar10_resnet18_seed42/selected/<ckpt>.pt \
+#     model.net.feature_scale=<feature_scale> \
+#     logger.wandb.name=c10-to-c100-n_2-sym40-s42 \
+#     logger.wandb.group=cifar10-to-cifar100-stride-seed42 \
+#     data.noise_type=symmetric data.flip_percent=40 seed=42
+defaults:
+  - ebomlc_cifar10_to_cifar100
+  - override /logger: ebomlc_wandb
+  - _self_
+
+tags: [ebomlc, cifar10_backbone, cifar100_downstream, resnet18, frozen_stride, as_is, wandb]
+
+logger:
+  wandb:
+    project: label-noise-consistency
+    id: ${oc.env:WANDB_RUN_ID,null}
+    entity: ${oc.env:WANDB_ENTITY,null}
+    name: ebomlc-c10-to-c100-stride-seed${seed}
+    group: cifar10-to-cifar100-stride-seed${seed}
+    tags: ${tags}
+
+callbacks:
+  wandb_history:
+    _target_: src.utils.loggers.wandb_history.WandbArtifactHistory
+    output_dir: ${paths.output_dir}

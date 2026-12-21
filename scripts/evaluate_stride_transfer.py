@@ -40,7 +40,9 @@ from torch.utils.data import DataLoader, TensorDataset
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
 from src.data.datamodule.ebomlc_cifar100 import FrozenFeatureCIFAR100DataModule
-from src.models.components.checkpoint_frozen_resnet import CheckpointFrozenResNet18Classifier
+from src.models.components.checkpoint_frozen_resnet import (
+    CheckpointFrozenResNet18Classifier,
+)
 from src.models.components.label_correction import LabelCorrectionNetwork
 
 
@@ -359,6 +361,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--flip-percent", type=float, default=40.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", type=str, default="auto", choices=("auto", "cuda", "cpu"))
+    parser.add_argument("--wandb", action="store_true", help="Publish stride summary table & curves to W&B.")
+    parser.add_argument("--wandb-project", type=str, default="label-noise-consistency")
+    parser.add_argument("--wandb-group", type=str, default=None)
+    parser.add_argument("--wandb-entity", type=str, default=None)
     return parser.parse_args()
 
 
@@ -542,6 +548,85 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps({"results": results}, indent=2), encoding="utf-8")
     print(f"Saved full analysis report: {out_path}", flush=True)
+
+    if args.wandb:
+        import wandb
+
+        group = args.wandb_group or f"c10-to-c100-{args.noise_type}{int(args.flip_percent)}-seed{args.seed}"
+        run = wandb.init(
+            project=args.wandb_project,
+            entity=args.wandb_entity,
+            group=group,
+            name=f"stride-summary-{args.noise_type}{int(args.flip_percent)}-s{args.seed}",
+            job_type="analysis",
+            tags=["ebomlc", "cifar10_to_cifar100", "concept_decomposition", "stride_summary"],
+            config=vars(args),
+        )
+        columns: list[str | int] = [
+            "checkpoint_id",
+            "stride_label",
+            "epoch",
+            "cifar10_val_acc",
+            "effective_rank",
+            "nc1_cifar100_val",
+            "nmf_rank_k",
+            "nmf_val_r2",
+            "nmf_hoyer_sparsity",
+            "concept_completeness",
+            "oracle_test_acc",
+            "anchor_test_acc",
+            "erm_test_acc",
+            "ebomlc_best_test_acc",
+            "ebomlc_retention_R",
+            "ebomlc_net_recovery_gamma",
+            "w_concept_imp_spearman",
+            "w_off_concept_leakage",
+            "a_corrupted_recovery_recall",
+            "a_clean_preservation",
+            "a_noise_detection_auroc",
+            "a_shortcut_dep_y",
+            "a_dcca",
+        ]
+        table = wandb.Table(columns=columns)
+        for idx, row in enumerate(results):
+            g = row["geometry"]
+            b = row["baselines"]
+            eb = row.get("ebomlc_best") or {}
+            vals = [
+                row["checkpoint_id"],
+                row["stride_label"],
+                row["epoch"],
+                row["cifar10_val_acc"],
+                g["effective_rank"],
+                g["nc1_cifar100_val"],
+                g["nmf_rank_k"],
+                g["nmf_val_r2"],
+                g["nmf_hoyer_sparsity"],
+                g["concept_completeness"],
+                b["oracle_linear"]["best_test_acc"],
+                b["anchor_linear"]["best_test_acc"],
+                b["noisy_erm"]["best_test_acc"],
+                eb.get("test_acc"),
+                eb.get("chance_adj_retention_R"),
+                eb.get("net_recovery_gamma"),
+                eb.get("w_concept_imp_spearman"),
+                eb.get("w_off_concept_leakage"),
+                eb.get("a_corrupted_recovery_recall"),
+                eb.get("a_clean_preservation"),
+                eb.get("a_noise_detection_auroc"),
+                eb.get("a_shortcut_dep_y"),
+                eb.get("a_dcca"),
+            ]
+            table.add_data(*vals)
+            numeric_log = {
+                f"stride/{col}": float(val)
+                for col, val in zip(columns[3:], vals[3:])
+                if val is not None and math.isfinite(float(val))
+            }
+            numeric_log["stride/index"] = idx
+            run.log(numeric_log, step=idx)
+        run.log({"stride/concept_and_noise_table": table})
+        run.finish()
 
 
 if __name__ == "__main__":
