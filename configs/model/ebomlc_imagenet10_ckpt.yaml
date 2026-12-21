@@ -1,0 +1,17 @@
+# Inherits the exact EBOMLC ResNet-18 configuration (EBOMLC framework stays 100% as-is)
+# and swaps only the frozen encoder wrapper to load local ImageNet-10 1/2^n checkpoints
+# with optional Global Per-Coordinate RMS scaling and causal projection transforms.
+defaults:
+  - ebomlc_resnet18
+  - _self_
+
+net:
+  _target_: src.models.components.checkpoint_frozen_resnet.CheckpointFrozenResNet18Classifier
+  num_classes: ${model.num_classes}
+  checkpoint_path: null
+  weights: null
+  state_dict_key: null
+  strict_fp32: true
+  feature_scale: 1.0
+  projection_path: null
+  post_projection_scale: 1.0

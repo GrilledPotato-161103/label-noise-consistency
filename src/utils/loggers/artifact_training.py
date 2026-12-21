@@ -154,15 +154,19 @@ class ArtifactTrainingReport(Callback):
         predicted = torch.cat(self.test_predictions).numpy()
         if len(labels) != len(cast(Any, dm.test_data)):
             raise ValueError("Clean-test report requires the complete official test split.")
-        confusion = np.bincount(labels * 10 + predicted, minlength=100).reshape(10, 10)
+        num_classes = int(getattr(dm, "num_classes", 10))
+        confusion = np.bincount(
+            labels * num_classes + predicted, minlength=num_classes * num_classes
+        ).reshape(num_classes, num_classes)
+        dataset_name = str(dm.metadata.get("dataset", "CIFAR-10")).upper()
         report = {
             "checkpoint": str(trainer.ckpt_path),
-            "split": "official CIFAR-10 test, original labels",
+            "split": f"official {dataset_name} test, original labels",
             "samples": len(labels),
             "accuracy": float((predicted == labels).mean()),
             "loss": float(trainer.callback_metrics["test/loss"]),
-            "class_names": dm.metadata["class_names"],
-            "per_class_accuracy": (confusion.diagonal() / confusion.sum(1)).tolist(),
+            "class_names": dm.metadata.get("class_names", [str(i) for i in range(num_classes)]),
+            "per_class_accuracy": (confusion.diagonal() / np.maximum(confusion.sum(1), 1)).tolist(),
             "confusion_counts": confusion.tolist(),
         }
         np.savez_compressed(

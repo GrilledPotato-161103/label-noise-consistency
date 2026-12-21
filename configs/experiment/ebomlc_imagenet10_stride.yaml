@@ -1,0 +1,37 @@
+# @package _global_
+# Run untouched EBOMLC on any cached ImageNet-10 1/2^n-stride checkpoint from CheckpointManifest.json.
+# Example:
+#   conda run --no-capture-output --prefix ./venv python src/train.py \
+#     experiment=ebomlc_imagenet10_stride \
+#     model.net.checkpoint_path=outputs/imagenet10_seed42/selected/n_2_ep012_step002400.pt \
+#     model.net.feature_scale=1.42 \
+#     data.selection_mode=entropy_rank data.flip_percent=40 seed=42
+defaults:
+  - ebomlc_mesh
+  - override /model: ebomlc_imagenet10_ckpt
+  - override /data: ebomlc_resnet18
+  - _self_
+
+task_name: ebomlc_imagenet10_stride
+tags: [ebomlc, cifar10, imagenet10, frozen_stride, as_is]
+
+data:
+  cache_dir: ${paths.data_dir}/frozen_resnet18_imagenet10
+  extraction_batch_size: 64
+
+trainer:
+  accelerator: auto
+  devices: 1
+  precision: 32-true
+  min_epochs: 100
+  max_epochs: 100
+  inference_mode: false
+
+callbacks:
+  frozen_features:
+    _target_: src.data.datamodule.frozen_features.FrozenFeatureCacheCallback
+    output_dir: ${paths.output_dir}
+
+hydra:
+  run:
+    dir: ${paths.root_dir}/outputs/ebomlc_imagenet10_stride_${now:%Y-%m-%d_%H-%M-%S}

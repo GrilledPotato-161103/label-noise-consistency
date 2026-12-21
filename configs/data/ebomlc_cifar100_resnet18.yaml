@@ -1,0 +1,12 @@
+_target_: src.data.datamodule.ebomlc_cifar100.FrozenFeatureCIFAR100DataModule
+cache_dir: ${paths.data_dir}/frozen_resnet18_cifar10_on_cifar100
+data_dir: ${paths.data_dir}
+batch_size: 128
+clean_fraction: 0.02
+validation_fraction: 0.1
+seed: ${seed}
+noise_seed: ${seed}
+noise_type: symmetric
+noise_rate: null
+flip_percent: 40.0
+extraction_batch_size: 128

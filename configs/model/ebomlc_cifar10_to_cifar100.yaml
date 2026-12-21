@@ -1,0 +1,28 @@
+# Untouched EBOMLC framework (0-line diff) configured for 100-class CIFAR-100 using a
+# frozen CIFAR-10-trained ResNet-18 checkpoint (native 32x32 CIFAR stem, 512-dim pooled features).
+defaults:
+  - ebomlc_resnet18
+  - _self_
+
+num_classes: 100
+
+net:
+  _target_: src.models.components.checkpoint_frozen_resnet.CheckpointFrozenResNet18Classifier
+  num_classes: ${model.num_classes}
+  checkpoint_path: null
+  weights: null
+  state_dict_key: null
+  stem: cifar
+  input_dataset: cifar100
+  backbone_dataset: cifar10
+  strict_fp32: true
+  feature_scale: 1.0
+  projection_path: null
+  post_projection_scale: 1.0
+
+meta_net:
+  feature_dim: 512
+  num_classes: ${model.num_classes}
+  embedding_dim: 128
+  hidden_dim: 128
+  dropout: 0.3

@@ -1,0 +1,33 @@
+# @package _global_
+# Train untouched EBOMLC on CIFAR-100 using a frozen CIFAR-10 ResNet-18 1/2^n-stride checkpoint.
+# Example:
+#   conda run --no-capture-output --prefix ./venv python src/train.py \
+#     experiment=ebomlc_cifar10_to_cifar100 \
+#     model.net.checkpoint_path=outputs/cifar10_resnet18_seed42/selected/n_inf_ep100_step035200.pt \
+#     model.net.feature_scale=<feature_scale_from_manifest> \
+#     data.noise_type=symmetric data.flip_percent=40 seed=42
+defaults:
+  - ebomlc_mesh
+  - override /model: ebomlc_cifar10_to_cifar100
+  - override /data: ebomlc_cifar100_resnet18
+  - _self_
+
+task_name: ebomlc_cifar10_to_cifar100
+tags: [ebomlc, cifar10_backbone, cifar100_downstream, resnet18, frozen_stride, as_is]
+
+trainer:
+  accelerator: auto
+  devices: 1
+  precision: 32-true
+  min_epochs: 100
+  max_epochs: 100
+  inference_mode: false
+
+callbacks:
+  frozen_features:
+    _target_: src.data.datamodule.frozen_features.FrozenFeatureCacheCallback
+    output_dir: ${paths.output_dir}
+
+hydra:
+  run:
+    dir: ${paths.root_dir}/outputs/ebomlc_cifar10_to_cifar100_${now:%Y-%m-%d_%H-%M-%S}
